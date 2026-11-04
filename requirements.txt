@@ -1,0 +1,10 @@
+# wechat-summary 运行时只依赖 Python 3.10+ 标准库。以下均为可选依赖。
+#
+# 解压微信 4.x 的 zstd 长消息：Python 3.14+ 自带 compression.zstd，无需安装；
+# 3.10-3.13 读取真实微信库时请安装：
+zstandard>=0.22; python_version < "3.14"
+#
+# 可选：更完整的 YAML 解析（未安装时使用内置子集解析器）
+# PyYAML>=6.0
+#
+# PNG 长图使用本机 Chrome / Edge 的 headless 模式，无需 pip 依赖。
