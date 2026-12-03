@@ -1,6 +1,6 @@
 /* 涂鸦手账：点阵纸 + 每章一张不同颜色的便签，胶带、手绘圈编号、荧光笔标题、硬阴影。 */
-body{background:#fffaf0;background-image:radial-gradient(#e4d9c4 1px,transparent 1.3px);background-size:18px 18px;color:#2d2a26;font-family:"Comic Sans MS","Microsoft YaHei","PingFang SC",sans-serif}
-.mast-title,.sec-title,.topic-title,.toc-hd,.note-hd,.panel-hd,.day-h,.claim,.todo-t{font-family:"KaiTi","STKaiti","Kaiti SC","Comic Sans MS",cursive}
+body{background:#fffaf0;background-image:radial-gradient(#e4d9c4 1px,transparent 1.3px);background-size:18px 18px;color:#2d2a26;font-family:"Comic Sans MS","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.mast-title,.sec-title,.topic-title,.toc-hd,.note-hd,.panel-hd,.day-h,.claim,.todo-t{font-family:"Nanum Pen Script","Gungsuh","Malgun Gothic","Comic Sans MS",cursive}
 .sec-overview,.toc-overview{--a:#f2a516;--t:#fff2b3;--h:#ffd84d}
 .sec-topics,.toc-topics{--a:#e5486b;--t:#ffe1e8;--h:#ffa9bd}
 .sec-insights,.toc-insights{--a:#2f9e66;--t:#dcf3e5;--h:#94e0b5}

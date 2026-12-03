@@ -68,25 +68,25 @@ class ValidateTests(unittest.TestCase):
         bad = copy.deepcopy(GOOD)
         del bad["insights"][0]["evidence"]
         errors, _ = self.check(bad)
-        self.assertTrue(any("insights[0] 缺少 evidence" in e for e in errors))
+        self.assertTrue(any("insights[0]에 evidence 누락" in e for e in errors))
 
     def test_quote_must_be_verbatim(self):
         bad = copy.deepcopy(GOOD)
         bad["topics"][0]["quotes"] = [{"msg_id": "m1", "text": "我们下周发版"}]
         errors, _ = self.check(bad)
-        self.assertTrue(any("原文" in e for e in errors))
+        self.assertTrue(any("원문" in e for e in errors))
 
     def test_chat_id_cross_group_rejected(self):
         bad = copy.deepcopy(GOOD)
         bad["topics"][0]["chat_id"] = "b@chatroom"
         errors, _ = self.check(bad, multi=True)
-        self.assertTrue(any("属于其他群" in e for e in errors))
+        self.assertTrue(any("다른 채팅방에 속합니다" in e for e in errors))
 
     def test_chat_id_not_in_report(self):
         bad = copy.deepcopy(GOOD)
         bad["topics"][0]["chat_id"] = "zzz@chatroom"
         errors, _ = self.check(bad)
-        self.assertTrue(any("不属于本报告" in e for e in errors))
+        self.assertTrue(any("이 보고서의 채팅방에 해당하지 않습니다" in e for e in errors))
 
     def test_link_must_come_from_stats(self):
         bad = dict(GOOD, links=[{"url": "https://evil.example/", "note": "x", "evidence": ["m3"]}])
@@ -103,7 +103,7 @@ class ValidateTests(unittest.TestCase):
 
     def test_for_me_requires_identity(self):
         bad = dict(GOOD, for_me=[{"title": "x", "evidence": ["m1"]}])
-        self.assertTrue(any("我的身份" in e for e in self.check(bad)[0]))
+        self.assertTrue(any("내 계정 정보" in e for e in self.check(bad)[0]))
         self.assertEqual(self.check(bad, me=True)[0], [])
 
     def test_weekly_requires_daily_in_range(self):
@@ -112,7 +112,7 @@ class ValidateTests(unittest.TestCase):
         ok = dict(GOOD, daily=[{"date": "2026-10-26", "headline": "定了发版", "evidence": ["m1"]}])
         self.assertEqual(self.check(ok, period="weekly")[0], [])
         bad = dict(GOOD, daily=[{"date": "2026-12-01", "headline": "x", "evidence": ["m1"]}])
-        self.assertTrue(any("不在报告范围" in e for e in self.check(bad, period="weekly")[0]))
+        self.assertTrue(any("보고서 기간을 벗어납니다" in e for e in self.check(bad, period="weekly")[0]))
 
 
 class BuildReportTests(unittest.TestCase):
@@ -123,14 +123,14 @@ class BuildReportTests(unittest.TestCase):
         self.assertEqual(topic["chat_name"], "A群")
         self.assertEqual(topic["evidence_refs"][0]["sender"], "阿A")
         self.assertEqual(topic["quotes"][0]["sender"], "阿A")
-        self.assertEqual(report["semantic"]["insights"][0]["stance_label"], "共识")
+        self.assertEqual(report["semantic"]["insights"][0]["stance_label"], "합의")
         self.assertEqual(report["semantic_truth"], "not-verified")
         self.assertFalse(report["stats_only"])
 
     def test_stats_only(self):
         report = build_report(material(), None, EVIDENCE)
         self.assertTrue(report["stats_only"])
-        self.assertIn("仅统计版", report["semantic"]["one_liner"])
+        self.assertIn("통계만 포함", report["semantic"]["one_liner"])
         self.assertEqual(report["semantic"]["links"][0]["url"], "https://example.com/x")
 
 

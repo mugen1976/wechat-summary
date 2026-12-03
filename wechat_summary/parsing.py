@@ -35,9 +35,9 @@ APPMSG_TYPES = {
 }
 
 PLACEHOLDER = {
-    "image": "[图片]", "voice": "[语音]", "video": "[视频]", "emoji": "[表情]",
-    "location": "[位置]", "card": "[名片]", "call": "[通话]", "redpacket": "[红包]",
-    "transfer": "[转账]", "unknown": "[未识别消息]",
+    "image": "[이미지]", "voice": "[음성]", "video": "[동영상]", "emoji": "[이모티콘]",
+    "location": "[위치]", "card": "[연락처 카드]", "call": "[통화]", "redpacket": "[홍바오]",
+    "transfer": "[송금]", "unknown": "[알 수 없는 메시지]",
 }
 
 
@@ -67,7 +67,7 @@ def zstd_decompress(data: bytes) -> bytes:
 
         return zstandard.ZstdDecompressor().decompress(data, max_output_size=64 * 1024 * 1024)
     except ImportError as exc:
-        raise WSError("zstd_unavailable", "需要 zstd 解压能力") from exc
+        raise WSError("zstd_unavailable", "zstd 압축을 해제할 수 있는 기능이 필요합니다.") from exc
 
 
 def zstd_compress(data: bytes) -> bytes:
@@ -200,10 +200,10 @@ def _classify_system(text: str, raw_type: int) -> str:
 def _parse_appmsg(text: str) -> tuple[str, str, dict[str, Any]]:
     root = _xml_root(text)
     if root is None:
-        return "unknown", "[无法解析的卡片消息]", {}
+        return "unknown", "[읽을 수 없는 카드 메시지]", {}
     appmsg = root if root.tag == "appmsg" else root.find(".//appmsg")
     if appmsg is None:
-        return "unknown", "[无法解析的卡片消息]", {}
+        return "unknown", "[읽을 수 없는 카드 메시지]", {}
     sub = _find_text(appmsg, "type")
     kind = APPMSG_TYPES.get(sub, "link" if _find_text(appmsg, "url") else "unknown")
     title = _plain(_find_text(appmsg, "title"), 200)
@@ -221,7 +221,7 @@ def _parse_appmsg(text: str) -> tuple[str, str, dict[str, Any]]:
         if quoted_content and quoted_type == "49":
             _, quoted_text, _ = _parse_appmsg(quoted_content)
         elif quoted_type in ("3", "43", "34", "47"):
-            quoted_text = PLACEHOLDER.get(BASE_TYPES.get(int(quoted_type), "unknown"), "[消息]")
+            quoted_text = PLACEHOLDER.get(BASE_TYPES.get(int(quoted_type), "unknown"), "[메시지]")
         else:
             _, quoted_text = split_sender(quoted_content, True)
             quoted_text = _plain(quoted_text, 200)
@@ -238,7 +238,7 @@ def _parse_appmsg(text: str) -> tuple[str, str, dict[str, Any]]:
         extra["title"] = title
         if des:
             extra["description"] = des
-        return "link", title or url or "[链接]", extra
+        return "link", title or url or "[링크]", extra
     if kind == "file":
         extra["file_name"] = title
         ext = _find_text(appmsg, "appattach/fileext")
@@ -247,15 +247,15 @@ def _parse_appmsg(text: str) -> tuple[str, str, dict[str, Any]]:
         size = _find_text(appmsg, "appattach/totallen")
         if size.isdigit():
             extra["file_size"] = int(size)
-        return "file", f"[文件] {title}", extra
+        return "file", f"[파일] {title}", extra
     if kind == "forward":
         extra["title"] = title
         if des:
             extra["description"] = des
-        return "forward", f"[聊天记录] {title}" + (f"：{des[:120]}" if des else ""), extra
+        return "forward", f"[채팅 기록] {title}" + (f"：{des[:120]}" if des else ""), extra
     if kind == "miniprogram":
         extra["title"] = title
-        return "miniprogram", f"[小程序] {title}", extra
+        return "miniprogram", f"[미니 프로그램] {title}", extra
     if kind == "channels":
         finder = appmsg.find(".//finderFeed")
         desc = _plain(_find_text(finder, "desc"), 200) if finder is not None else ""
@@ -263,23 +263,23 @@ def _parse_appmsg(text: str) -> tuple[str, str, dict[str, Any]]:
         extra["title"] = desc or title
         if nick:
             extra["author"] = nick
-        return "channels", f"[视频号] {nick} {desc or title}".strip(), extra
+        return "channels", f"[채널] {nick} {desc or title}".strip(), extra
     if kind == "pat":
-        return "pat", title or "[拍一拍]", extra
+        return "pat", title or "[톡톡]", extra
     if kind == "transfer":
         fee = _find_text(appmsg, "wcpayinfo/feedesc")
         if fee:
             extra["amount"] = fee
-        return "transfer", f"[转账] {fee}".strip(), extra
+        return "transfer", f"[송금] {fee}".strip(), extra
     if kind == "redpacket":
-        return "redpacket", "[红包] " + (_find_text(appmsg, "wcpayinfo/receivertitle") or title), extra
+        return "redpacket", "[홍바오] " + (_find_text(appmsg, "wcpayinfo/receivertitle") or title), extra
     if kind == "text":
         return "text", title, extra
     if kind == "location":
-        return "location", f"[位置] {title}", extra
+        return "location", f"[위치] {title}", extra
     if kind == "system":
         return "system", title, extra
-    return "unknown", title or "[卡片消息]", extra
+    return "unknown", title or "[카드 메시지]", extra
 
 
 # ---------------------------------------------------------------- 主入口
@@ -353,7 +353,7 @@ def parse_row(
             if length is not None and str(length.attrib.get("voicelength", "")).isdigit():
                 seconds = round(int(length.attrib["voicelength"]) / 1000)
                 extra["duration_seconds"] = seconds
-                display = f"[语音 {seconds}秒]"
+                display = f"[음성 {seconds}초]"
         elif mtype == "location":
             root = _xml_root(body)
             loc = root.find(".//location") if root is not None else None
@@ -361,7 +361,7 @@ def parse_row(
                 label = loc.attrib.get("poiname") or loc.attrib.get("label") or ""
                 if label:
                     extra["label"] = label
-                    display = f"[位置] {label}"
+                    display = f"[위치] {label}"
     else:
         mtype, display = "unknown", PLACEHOLDER["unknown"]
         extra["raw_type"] = raw.local_type
@@ -376,9 +376,9 @@ def parse_row(
         # 私聊里 real_sender 缺失时无法判断方向，退化为对方
         sender_id = chat.id
     if mtype in ("system", "revoke") and not sender_id:
-        sender_name = "系统"
+        sender_name = "시스템"
     else:
-        sender_name = resolve_name(sender_id, members, contacts) if sender_id else "未知成员"
+        sender_name = resolve_name(sender_id, members, contacts) if sender_id else "알 수 없는 참여자"
     if not is_self and me.get("names") and sender_name in {str(n) for n in me.get("names")}:
         is_self = True
 

@@ -1,5 +1,5 @@
 /* 报纸头版：新闻纸底色 + 报头双线；每章一个“版面”，奇数章黑底反白版头、偶数章粗线白版头，红色版号。 */
-body{background:#f2ede1;color:#1b1a17;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif}
+body{background:#f2ede1;color:#1b1a17;font-family:"Noto Serif KR","Nanum Myeongjo","Batang","BatangChe",Georgia,serif}
 .sec-overview,.toc-overview{--a:#1b1a17}
 .sec-topics,.toc-topics{--a:#b3261e}
 .sec-insights,.toc-insights{--a:#1f4e79}
@@ -37,11 +37,11 @@ body{background:#f2ede1;color:#1b1a17;font-family:"Noto Serif SC","Source Han Se
 .sec:nth-of-type(even) .sec-no{color:#b3261e}
 .sec-en{font:italic 11px Georgia,serif;letter-spacing:.24em;text-transform:uppercase;opacity:.8}
 .sec-en::before,.sec-en::after{content:"";width:28px;height:1px;background:currentColor}
-.sec-count{font:normal 11px Georgia,"Songti SC",serif;letter-spacing:.06em;border:1px solid currentColor;padding:0 6px}
+.sec-count{font:normal 11px Georgia,"Batang",serif;letter-spacing:.06em;border:1px solid currentColor;padding:0 6px}
 
 .kpis{gap:0;border:1px solid #1b1a17}
 .kpi{text-align:center;padding:10px 6px;border-right:1px solid #1b1a17;border-bottom:1px solid #1b1a17}
-.kpi strong{font:900 28px Georgia,"Songti SC",serif}
+.kpi strong{font:900 28px Georgia,"Batang",serif}
 .kpi span{font-size:12px;letter-spacing:.12em}
 
 .topic{border-top:1px solid #1b1a17;padding-top:14px}

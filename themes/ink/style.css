@@ -1,6 +1,6 @@
 /* 水墨国风：宣纸底 + 墨色正文；每章居中印章编号（壹贰叁）+ 楷体标题 + 两侧墨线，印章颜色按章节轮换。 */
-body{background:#f1e9d6;background-image:radial-gradient(ellipse at 20% 0,rgba(255,252,242,.9),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(214,198,164,.35),transparent 55%);color:#2a2520;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif}
-.mast-title,.sec-title,.topic-title,.toc-hd,.note-hd,.claim,.todo-t,.day-h,.panel-hd,.quote{font-family:"STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif}
+body{background:#f1e9d6;background-image:radial-gradient(ellipse at 20% 0,rgba(255,252,242,.9),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(214,198,164,.35),transparent 55%);color:#2a2520;font-family:"Noto Serif KR","Nanum Myeongjo","Batang","BatangChe",serif}
+.mast-title,.sec-title,.topic-title,.toc-hd,.note-hd,.claim,.todo-t,.day-h,.panel-hd,.quote{font-family:"Gungsuh","Nanum Myeongjo","Batang","Noto Serif KR",serif}
 .sec-overview,.toc-overview{--a:#2a2520}
 .sec-topics,.toc-topics{--a:#b0302a}
 .sec-insights,.toc-insights{--a:#2f5d7c}
@@ -56,7 +56,7 @@ body{background:#f1e9d6;background-image:radial-gradient(ellipse at 20% 0,rgba(2
 .quote{font-size:17px;color:#3d352c;padding:6px 12px;border-left:2px solid var(--a);background:rgba(241,233,214,.7)}
 .quote p::before{content:"「";color:var(--a)}
 .quote p::after{content:"」";color:var(--a)}
-.quote cite{color:#8a7c66;font-family:"Noto Serif SC","Songti SC",serif}
+.quote cite{color:#8a7c66;font-family:"Noto Serif KR","Batang",serif}
 .people{color:#6b5f50}
 .people-hd{color:var(--a)}
 

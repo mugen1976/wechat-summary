@@ -127,7 +127,7 @@ class ScheduleTests(unittest.TestCase):
     def test_prompt_is_unattended(self):
         spec = {"name": "w", "group_set": "work", "chats": [], "period": "daily", "mode": "merged", "themes": [], "formats": []}
         prompt = schedule.build_prompt(spec, {"render": {"themes": ["ink"], "formats": ["md", "html"]}})
-        self.assertIn("禁止提问", prompt)
+        self.assertIn("사용자에게 질문하거나 응답을 기다리지 마세요", prompt)
         self.assertIn("semantic.json", prompt)
         self.assertNotIn("sync", prompt)
         self.assertNotIn("render --run", prompt)
@@ -188,7 +188,7 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(code, 0)
                 self.assertIn("codex", res["links"])
                 self.assertIn("claude", res["skipped"])
-                self.assertIn("无需重启", res["next"])
+                self.assertIn("재시작할 필요가 없습니다", res["next"])
                 with self.assertRaises(WSError):
                     install.run_install(SimpleNamespace(agent=["claude"], force=False))
                 link = home / ".agents" / "skills" / install.SKILL_NAME

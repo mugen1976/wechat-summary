@@ -40,7 +40,7 @@ def validate_semantic(semantic: Any, material: dict[str, Any], evidence: dict[st
     errors: list[str] = []
     warnings: list[str] = []
     if not isinstance(semantic, dict):
-        return ["semantic.json 顶层必须是对象"], warnings
+        return ["semantic.json의 최상위 값은 객체여야 합니다."], warnings
     meta = material["meta"]
     period = meta["window"]["period"]
     chat_ids = {c["id"] for c in meta["chats"]}
@@ -52,16 +52,16 @@ def validate_semantic(semantic: Any, material: dict[str, Any], evidence: dict[st
     for key, (kind, required, _desc) in TOP_FIELDS.items():
         if key not in semantic or semantic[key] in (None, ""):
             if required:
-                errors.append(f"缺少顶层字段 {key}")
+                errors.append(f"최상위 필드 {key} 누락")
             continue
         if not _check_type(semantic[key], kind):
-            errors.append(f"顶层字段 {key} 类型应为 {kind}")
+            errors.append(f"최상위 필드 {key}의 유형은 {kind}여야 합니다.")
     if semantic.get("version") not in (None, SEMANTIC_VERSION) and isinstance(semantic.get("version"), int):
-        errors.append(f"version 应为 {SEMANTIC_VERSION}")
+        errors.append(f"version은 {SEMANTIC_VERSION}이어야 합니다.")
     known = set(TOP_FIELDS) | set(schema_for_period(period))
     for key in semantic:
         if key not in known:
-            warnings.append(f"忽略未知字段 {key}")
+            warnings.append(f"알 수 없는 필드 {key}을(를) 건너뛰었습니다.")
 
     empty_window = material["stats"]["empty"]
     for section, spec in schema_for_period(period).items():
@@ -69,65 +69,65 @@ def validate_semantic(semantic: Any, material: dict[str, Any], evidence: dict[st
         if items is None:
             items = []
         if not isinstance(items, list):
-            errors.append(f"{section} 必须是数组")
+            errors.append(f"{section}은(는) 배열이어야 합니다.")
             continue
         if spec["max"] == 0 and items:
-            warnings.append(f"{period} 报告不需要 {section}，已忽略")
+            warnings.append(f"{period} 보고서에는 {section}이 필요하지 않아 건너뛰었습니다.")
             continue
         min_needed = 0 if empty_window else spec["min"]
         if len(items) < min_needed:
-            errors.append(f"{section}（{spec['label']}）至少需要 {min_needed} 条，当前 {len(items)} 条")
+            errors.append(f"{section} ({spec['label']})에는 항목이 {min_needed}개 이상 필요합니다. 현재 {len(items)}개입니다.")
         if len(items) > spec["max"]:
-            errors.append(f"{section}（{spec['label']}）最多 {spec['max']} 条，当前 {len(items)} 条")
+            errors.append(f"{section} ({spec['label']})에는 항목을 최대 {spec['max']}개 넣을 수 있습니다. 현재 {len(items)}개입니다.")
         if section == "for_me" and items and not meta["me_configured"]:
-            errors.append("未配置“我的身份”，for_me 必须为空数组")
+            errors.append("내 계정 정보가 설정되어 있지 않아 for_me는 빈 배열이어야 합니다.")
         for i, item in enumerate(items):
             where = f"{section}[{i}]"
             if not isinstance(item, dict):
-                errors.append(f"{where} 必须是对象")
+                errors.append(f"{where}은(는) 객체여야 합니다.")
                 continue
             for field, (kind, required, _d) in spec["fields"].items():
                 if field not in item or item[field] in (None, "", []):
                     if required:
-                        errors.append(f"{where} 缺少 {field}")
+                        errors.append(f"{where}에 {field} 누락")
                     continue
                 if not _check_type(item[field], kind):
-                    errors.append(f"{where}.{field} 类型应为 {kind}")
+                    errors.append(f"{where}.{field}의 유형은 {kind}여야 합니다.")
             ev = item.get("evidence")
             if not isinstance(ev, list) or not ev or not all(isinstance(x, str) for x in ev):
-                errors.append(f"{where} 缺少 evidence（至少 1 个 msg_id）")
+                errors.append(f"{where}에 evidence 누락 (msg_id 하나 이상 필요)")
                 ev = []
             bad = [x for x in ev if x not in evidence]
             if bad:
-                errors.append(f"{where} 的证据 ID 不存在于本次素材：{', '.join(bad[:5])}")
+                errors.append(f"{where}의 근거 ID가 작성 자료에 없습니다: {', '.join(bad[:5])}")
             # chat_id 归属
             cid = item.get("chat_id")
             if cid:
                 if cid in chat_names:  # 允许直接写群名
                     item["chat_id"] = cid = chat_names[cid]
                 if cid not in chat_ids:
-                    errors.append(f"{where}.chat_id 不属于本报告的群：{cid}")
+                    errors.append(f"{where}.chat_id는 이 보고서의 채팅방에 해당하지 않습니다: {cid}")
                 else:
                     foreign = [x for x in ev if x in evidence and evidence[x]["chat_id"] != cid]
                     if foreign:
-                        errors.append(f"{where} 标注来自 {cid}，但证据 {', '.join(foreign[:3])} 属于其他群")
+                        errors.append(f"{where}의 출처는 {cid}입니다. 근거 {', '.join(foreign[:3])}는 다른 채팅방에 속합니다.")
             elif multi and section in ("topics", "insights", "follow_ups", "for_me"):
-                warnings.append(f"{where} 未填写 chat_id，将按证据自动推断")
+                warnings.append(f"{where}에 chat_id 값이 없어 근거에서 출처를 확인합니다.")
             # 字段级规则
             if section == "insights" and item.get("stance") and item["stance"] not in STANCE_VALUES:
-                errors.append(f"{where}.stance 只能是 {', '.join(sorted(STANCE_VALUES))}")
+                errors.append(f"{where}.stance에 허용된 값: {', '.join(sorted(STANCE_VALUES))}")
             if section == "links" and item.get("url") and item["url"] not in link_urls:
-                errors.append(f"{where}.url 不在 stats.links 中：{item['url'][:80]}")
+                errors.append(f"{where}.url이 stats.links에 없습니다: {item['url'][:80]}")
             if section == "daily" and item.get("date") and item["date"] not in days:
-                errors.append(f"{where}.date 不在报告范围内：{item['date']}")
+                errors.append(f"{where}.date가 보고서 기간을 벗어납니다: {item['date']}")
             for qi, quote in enumerate(item.get("quotes") or []):
                 if not isinstance(quote, dict):
                     continue
                 qid, qtext = quote.get("msg_id"), quote.get("text", "")
                 if qid not in evidence:
-                    errors.append(f"{where}.quotes[{qi}] 的 msg_id 不存在：{qid}")
+                    errors.append(f"{where}.quotes[{qi}]의 msg_id가 없습니다: {qid}")
                 elif _norm(qtext) and _norm(qtext).strip("…") not in _norm(evidence[qid]["text"]):
-                    errors.append(f"{where}.quotes[{qi}] 不是该消息原文的片段，请逐字摘录")
+                    errors.append(f"{where}.quotes[{qi}]에 메시지 원문 일부를 그대로 인용하세요.")
                 elif qid not in ev:
                     item.setdefault("evidence", []).append(qid)
     return errors, warnings
@@ -167,12 +167,12 @@ def build_report(material: dict[str, Any], semantic: dict[str, Any] | None, evid
     if semantic is None:
         report["semantic"] = {
             "title": meta["title"],
-            "one_liner": ("该时间窗内没有发言消息。" if stats["empty"] else
-                          f"共 {stats['speech_count']} 条发言、{stats['sender_count']} 人参与；本报告为仅统计版，未经语义编辑。"),
+            "one_liner": ("선택한 기간에 요약할 메시지가 없습니다." if stats["empty"] else
+                          f"참여자 {stats['sender_count']}명이 메시지 {stats['speech_count']}건을 보냈습니다. 이 보고서는 통계만 포함합니다."),
             "mood": "",
             "editor_note": "",
             "topics": [], "insights": [], "follow_ups": [], "for_me": [], "daily": [],
-            "links": [{"url": l["url"], "title": l["title"] or l["domain"], "note": f"{'、'.join(l['sharers'])} 分享",
+            "links": [{"url": l["url"], "title": l["title"] or l["domain"], "note": f"{'、'.join(l['sharers'])} 님 공유",
                        "evidence": [l["first_msg_id"]]} for l in stats["links"][:10]],
         }
     else:
@@ -223,7 +223,7 @@ def _load(report_dir: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
         material = json.loads((report_dir / "material.json").read_text(encoding="utf-8"))
         evidence = json.loads((report_dir / "evidence.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise WSError("material_invalid", f"读取素材失败：{report_dir}：{exc}") from exc
+        raise WSError("material_invalid", f"작성 자료를 읽을 수 없습니다 ({report_dir}): {exc}") from exc
     return material, evidence
 
 
@@ -231,7 +231,7 @@ def validate_run(run: str, semantic_path: str | None = None) -> tuple[dict[str, 
     run_dir, run_meta = load_run(run)
     dirs = _report_dirs(run_dir, run_meta)
     if semantic_path and len(dirs) > 1:
-        raise WSError("semantic_invalid", "separate 模式有多份报告，请把 semantic.json 分别放到各报告目录，不要用 --semantic")
+        raise WSError("semantic_invalid", "separate 모드에서는 각 보고서 폴더에 semantic.json을 두세요. --semantic은 보고서가 한 건일 때 사용하세요.")
     all_errors: list[str] = []
     all_warnings: list[str] = []
     written: list[str] = []
@@ -241,12 +241,12 @@ def validate_run(run: str, semantic_path: str | None = None) -> tuple[dict[str, 
         path = Path(semantic_path).expanduser() if semantic_path else report_dir / "semantic.json"
         prefix = f"[{report_dir.name}] " if len(dirs) > 1 else ""
         if not path.exists():
-            all_errors.append(f"{prefix}缺少 {path}")
+            all_errors.append(f"{prefix}{path} 파일 누락")
             continue
         try:
             semantic = json.loads(path.read_text(encoding="utf-8-sig"))
         except ValueError as exc:
-            all_errors.append(f"{prefix}semantic.json 不是合法 JSON：{exc}")
+            all_errors.append(f"{prefix}semantic.json의 JSON 형식이 잘못되었습니다: {exc}")
             continue
         errors, warnings = validate_semantic(semantic, material, evidence)
         all_errors += [prefix + e for e in errors]
@@ -255,7 +255,7 @@ def validate_run(run: str, semantic_path: str | None = None) -> tuple[dict[str, 
             pending.append((report_dir, build_report(material, semantic, evidence)))
     if all_errors:
         return {"ok": False, "errors": all_errors, "warnings": all_warnings,
-                "hint": "按 errors 逐条修正 semantic.json 后重新运行 validate"}, EXIT_FAIL
+                "hint": "errors에 나온 문제를 semantic.json에서 수정한 뒤 validate를 다시 실행하세요."}, EXIT_FAIL
     for report_dir, report in pending:
         (report_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
         written.append(str(report_dir / "report.json"))
@@ -283,12 +283,12 @@ def finalize_run(run: str, *, fallback_stats: bool) -> dict[str, Any]:
             errs: list[str] = []
             semantic: Any = None
             if not semantic_file.exists():
-                errs.append(f"缺少 {semantic_file}")
+                errs.append(f"{semantic_file} 파일 누락")
             else:
                 try:
                     semantic = json.loads(semantic_file.read_text(encoding="utf-8-sig"))
                 except ValueError as exc:
-                    errs.append(f"semantic.json 不是合法 JSON：{exc}")
+                    errs.append(f"semantic.json의 JSON 형식이 잘못되었습니다: {exc}")
             if not errs:
                 errs, _ = validate_semantic(semantic, material, evidence)
             if errs:

@@ -1,5 +1,5 @@
 /* 便当仪表盘：浅灰底 + 每章一个不同色调的大圆角容器，居中胶囊式章节头，内部白色小卡。 */
-body{background:#eef0f5;color:#1f2937;font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{background:#eef0f5;color:#1f2937;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 .sec-overview,.toc-overview{--a:#4f46e5;--t:#e0e7ff}
 .sec-topics,.toc-topics{--a:#2563eb;--t:#dbeafe}
 .sec-insights,.toc-insights{--a:#7c3aed;--t:#ede9fe}

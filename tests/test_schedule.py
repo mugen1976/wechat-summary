@@ -77,8 +77,8 @@ class PendingWindowTests(unittest.TestCase):
         self.assertEqual(old[0]["since"], "2026-10-19T00:00:00+08:00")    # 最多回溯 max_catchup 天
 
     def test_summary_labels(self):
-        self.assertIn("昨天的日报", schedule._summary(spec()))
-        self.assertIn("从上次到此刻", schedule._summary(spec(time="20:30")))
+        self.assertIn("전날 일간 보고서", schedule._summary(spec()))
+        self.assertIn("직전 마감부터 현재까지", schedule._summary(spec(time="20:30")))
 
 
 class TaskAndPromptTests(unittest.TestCase):
@@ -95,7 +95,7 @@ class TaskAndPromptTests(unittest.TestCase):
         self.assertNotIn(str(Path("C:/r/b") / "semantic.json"), prompt)
         self.assertIn(schedule.python_console(), prompt)
         self.assertNotRegex(prompt, r"\brender --run")
-        self.assertIn("禁止提问", prompt)
+        self.assertIn("사용자에게 질문하거나 응답을 기다리지 마세요", prompt)
         repair = schedule.build_prompt(spec(), {}, run_dir="C:/r", reports=reports, errors={"a": ["缺少顶层字段 one_liner"]})
         self.assertIn("缺少顶层字段 one_liner", repair)
         claude = schedule.build_prompt(spec(runner="claude"), {}, run_dir="C:/r", reports=reports)
@@ -209,7 +209,7 @@ class RunScheduleTests(unittest.TestCase):
             res, code = self._run("2026-10-21 09:00")
         self.assertEqual(res["status"], "complete", res)
         self.assertEqual(len(fake.calls), 2)
-        self.assertIn("没有通过校验", fake.calls[1])
+        self.assertIn("검증에 실패했습니다", fake.calls[1])
 
     def test_agent_wrote_nothing_degrades_to_stats(self):
         self._register()
@@ -249,7 +249,7 @@ class RunScheduleTests(unittest.TestCase):
         with mock.patch("wechat_summary.install.find_codex", return_value="codex.exe"):
             res, code = self._run("2026-10-21 09:00", dry_run=True)
         self.assertEqual(res["status"], "dry_run")
-        self.assertIn("只负责写语义稿", res["prompt"])
+        self.assertIn("semantic.json 작성만 담당합니다", res["prompt"])
         self.assertEqual(res["command"][-1], "-")
 
 

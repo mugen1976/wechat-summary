@@ -133,7 +133,7 @@ def compute_stats(messages: list[Message], window: Window, *, top_n: int = 10) -
 def _weekday(iso_date: str) -> str:
     from datetime import date
 
-    return "一二三四五六日"[date.fromisoformat(iso_date).weekday()]
+    return "월화수목금토일"[date.fromisoformat(iso_date).weekday()]
 
 
 def compute_group_breakdown(by_chat: dict[str, list[Message]], chats_meta: dict[str, dict[str, Any]], window: Window) -> list[dict[str, Any]]:

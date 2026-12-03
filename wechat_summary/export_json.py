@@ -41,7 +41,7 @@ def main() -> None:
                 d.pop("chat_name", None)
                 out_msgs.append(d)
     Path(a.out).write_text(json.dumps({"chats": out_chats, "messages": out_msgs}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"导出 {len(out_msgs)} 条消息 -> {a.out}")
+    print(f"메시지 {len(out_msgs)}건을 {a.out}에 저장했습니다.")
 
 
 if __name__ == "__main__":

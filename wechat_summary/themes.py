@@ -31,7 +31,7 @@ def _read_meta(folder: Path) -> dict[str, Any]:
         try:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
         except ValueError as exc:
-            raise WSError("render_failed", f"{meta_path} 不是合法 JSON：{exc}") from exc
+            raise WSError("render_failed", f"{meta_path} 파일의 JSON 형식이 잘못되었습니다: {exc}") from exc
     meta.setdefault("name", folder.name)
     meta.setdefault("label", folder.name)
     meta.setdefault("description", "")
@@ -54,7 +54,7 @@ def list_themes() -> list[dict[str, Any]]:
 def get_theme(name: str) -> dict[str, Any]:
     folder = THEMES_DIR / name
     if not (folder / "template.html").is_file():
-        raise WSError("theme_not_found", f"主题不存在：{name}", details=[t["name"] for t in list_themes()])
+        raise WSError("theme_not_found", f"테마를 찾을 수 없습니다: {name}", details=[t["name"] for t in list_themes()])
     return _read_meta(folder)
 
 
@@ -66,7 +66,7 @@ def resolve_theme_names(requested: list[str], default: list[str]) -> list[str]:
     result = []
     for n in names:
         if n not in available:
-            raise WSError("theme_not_found", f"主题不存在：{n}", details=available)
+            raise WSError("theme_not_found", f"테마를 찾을 수 없습니다: {n}", details=available)
         if n not in result:
             result.append(n)
     return result

@@ -15,7 +15,8 @@ from typing import Any
 from .errors import WSError
 
 FORMATS = ("md", "html", "png")
-SAMPLE_GROUP_SET = ("ai-groups", ["AI 产品交流群", "12345678901@chatroom"])
+SAMPLE_GROUP_SET = ("ai-groups", ["AI 제품 토론방", "12345678901@chatroom"])
+_LEGACY_SAMPLE_MEMBERS = ["AI 产品交流群", "12345678901@chatroom"]
 ORDER = ("groups", "theme", "schedule")
 
 
@@ -63,7 +64,7 @@ def remove_yaml_key(text: str, section: str, key: str) -> str:
 
 
 def is_sample_group_set(name: str, members: Any) -> bool:
-    return name == SAMPLE_GROUP_SET[0] and list(members or []) == SAMPLE_GROUP_SET[1]
+    return name == SAMPLE_GROUP_SET[0] and list(members or []) in (SAMPLE_GROUP_SET[1], _LEGACY_SAMPLE_MEMBERS)
 
 
 def real_group_sets(config: dict[str, Any]) -> dict[str, list[str]]:
@@ -73,7 +74,7 @@ def real_group_sets(config: dict[str, Any]) -> dict[str, list[str]]:
 def group_set_key(name: str) -> str:
     name = name.strip()
     if not name or any(ch in name for ch in ":#\"'[]{},\n"):
-        raise WSError("setup_invalid", f"群集合名不合法：{name!r}（不要包含 : # 引号 括号 逗号）")
+        raise WSError("setup_invalid", f"그룹 모음 이름 {name!r}에 콜론, #, 따옴표, 괄호 또는 쉼표를 사용할 수 없습니다.")
     return name
 
 
@@ -95,7 +96,7 @@ def resolve_for_set(config: dict[str, Any], queries: list[str]) -> list[dict[str
             resolved.append({"id": c.id, "name": c.name, "remark": c.remark})
     if errors:
         raise WSError(errors[0]["code"], "；".join(e["message"] for e in errors), details=errors,
-                      hint="同名群请改用群 ID（list-chats 可查）。")
+                      hint="이름이 같으면 list-chats에서 그룹 ID를 확인해 지정하세요.")
     return resolved
 
 
@@ -132,7 +133,7 @@ def check_render_prefs(themes: list[str], formats: list[str]) -> tuple[list[str]
     fmts = [f.lower() for f in formats]
     bad = [f for f in fmts if f not in FORMATS]
     if bad:
-        raise WSError("setup_invalid", f"不支持的格式：{', '.join(bad)}（可选 md, html, png）")
+        raise WSError("setup_invalid", f"지원하지 않는 형식: {', '.join(bad)}. md, html, png 중 선택하세요.")
     if "png" in fmts and "html" not in fmts:
         fmts.append("html")
     if fmts and "md" not in fmts:
@@ -170,15 +171,15 @@ def onboarding(config: dict[str, Any], state: dict[str, Any], *, with_candidates
 
 QUESTIONS: dict[str, dict[str, str]] = {
     "groups": {
-        "ask": "要给哪些群出报告？可以一次选多个，并给这组群起个名字（例如“工作群”）。",
-        "how": "setup --group-set <名字> --chats \"群A,群B\" --json（群名必须唯一，同名群用 candidates 里的 id）",
+        "ask": "어떤 그룹의 보고서를 만들까요? 여러 그룹을 고르고 업무용 같은 모음 이름을 지정할 수 있습니다.",
+        "how": "setup --group-set <모음_이름> --chats \"그룹A,그룹B\" --json (이름이 중복되면 candidates의 id 사용)",
     },
     "theme": {
-        "ask": "默认用哪种报告风格？先运行 previews 生成 8 种风格的预览页给用户看；顺便问要不要 PNG 长图。",
-        "how": "previews --json 后把 gallery 路径给用户；选定后 setup --theme <名字> [--format md,html,png] --json",
+        "ask": "어떤 기본 테마를 사용할까요? previews에서 테마 8종을 보고 PNG 출력 여부도 선택할 수 있습니다.",
+        "how": "previews --json 결과의 gallery를 확인한 뒤 setup --theme <테마> [--format md,html,png] --json을 실행하세요.",
     },
     "schedule": {
-        "ask": "要不要每天/每周自动出报告？例如每天 9 点出昨天的日报、每周一出上周周报。",
-        "how": "schedule add --name <名> --group-set <集合> --period daily --time 09:00 --json；不要：setup --schedule-skip --json",
+        "ask": "자동으로 보고서를 만들까요? 예를 들어 매일 9시에 전날 보고서를 만들거나 매주 월요일에 지난주 보고서를 만들 수 있습니다.",
+        "how": "예약하려면 schedule add --name <이름> --group-set <모음> --period daily --time 09:00 --json을 실행하세요. 건너뛰려면 setup --schedule-skip --json을 실행하세요.",
     },
 }

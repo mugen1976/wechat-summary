@@ -1,5 +1,5 @@
 /* 终端暗色：每章一个独立窗口（红黄绿三点标题栏），窗口边框与发光色按章节区分，章节头是一条命令。 */
-body{background:#0a0e13;color:#c9d1d9;font-family:"Cascadia Code","JetBrains Mono","Consolas","Microsoft YaHei",monospace;font-size:14px}
+body{background:#0a0e13;color:#c9d1d9;font-family:"Cascadia Code","JetBrains Mono","Consolas","Malgun Gothic",monospace;font-size:14px}
 .sec-overview,.toc-overview{--a:#58a6ff}
 .sec-topics,.toc-topics{--a:#3fb950}
 .sec-insights,.toc-insights{--a:#d2a8ff}

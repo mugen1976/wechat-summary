@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="ko">
 <head>{% include "head.html" %}</head>
 <body class="th-{{ theme.name }} p-{{ period }}">
 <main class="page">
@@ -8,10 +8,10 @@
     <p class="mast-eyebrow"><span class="mast-kind">{{ period_label }}</span><span class="mast-range">{{ range_text }}</span></p>
     <h1 class="mast-title">{{ title }}</h1>
     {% if one_liner %}<p class="mast-lede">{{ one_liner }}</p>{% endif %}
-    <p class="mast-meta"><span class="mast-chats">{{ chat_names }}</span>{% if mood %}<span class="mast-mood">氛围 · {{ mood }}</span>{% endif %}</p>
+    <p class="mast-meta"><span class="mast-chats">{{ chat_names }}</span>{% if mood %}<span class="mast-mood">분위기 · {{ mood }}</span>{% endif %}</p>
   </header>
 
-  <nav class="toc" aria-label="目录">
+  <nav class="toc" aria-label="목차">
     <p class="toc-hd">{{ tv.toc }}</p>
     <ol>{% for s in sec_list %}<li class="toc-it toc-{{ s.key }}"><a href="#sec-{{ s.key }}"><span class="toc-no">{{ s.no }}</span><span class="toc-t">{{ s.title }}</span>{% if s.count %}<span class="toc-c">{{ s.count }}</span>{% endif %}</a></li>{% endfor %}</ol>
   </nav>
@@ -39,7 +39,7 @@
             <p class="topic-sum">{{ t.summary }}</p>
             {% if t.points %}<ul class="points">{% for p in t.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
             {% if t.quotes %}<div class="quotes">{% for q in t.quotes %}<blockquote class="quote"><p>{{ q.text }}</p><cite>{{ q.sender }}</cite></blockquote>{% endfor %}</div>{% endif %}
-            <div class="topic-ft">{% if t.people %}<p class="people"><span class="people-hd">参与</span>{{ t.people | join }}</p>{% endif %}{% include "evidence.html" with t %}</div>
+            <div class="topic-ft">{% if t.people %}<p class="people"><span class="people-hd">참여자</span>{{ t.people | join }}</p>{% endif %}{% include "evidence.html" with t %}</div>
           </div>
         </li>
         {% endfor %}
@@ -70,7 +70,7 @@
     <div class="sec-bd">
       <ul class="todos">
         {% for f in follow_ups %}
-        <li class="todo"><span class="box" aria-hidden="true"></span><div class="todo-bd"><p class="todo-t">{{ f.title }}</p>{% if f.owner or f.due or multi %}<p class="todo-meta">{% if f.owner %}<span>负责 · {{ f.owner }}</span>{% endif %}{% if f.due %}<span>时间 · {{ f.due }}</span>{% endif %}{% if multi %}{% if f.chat_name %}<span>{{ f.chat_name }}</span>{% endif %}{% endif %}</p>{% endif %}{% if f.why %}<p class="todo-why">{{ f.why }}</p>{% endif %}{% include "evidence.html" with f %}</div></li>
+        <li class="todo"><span class="box" aria-hidden="true"></span><div class="todo-bd"><p class="todo-t">{{ f.title }}</p>{% if f.owner or f.due or multi %}<p class="todo-meta">{% if f.owner %}<span>담당 · {{ f.owner }}</span>{% endif %}{% if f.due %}<span>기한 · {{ f.due }}</span>{% endif %}{% if multi %}{% if f.chat_name %}<span>{{ f.chat_name }}</span>{% endif %}{% endif %}</p>{% endif %}{% if f.why %}<p class="todo-why">{{ f.why }}</p>{% endif %}{% include "evidence.html" with f %}</div></li>
         {% endfor %}
       </ul>
     </div>
@@ -94,7 +94,7 @@
     <div class="sec-bd">
       <ul class="todos forme">
         {% for f in for_me %}
-        <li class="todo"><span class="box" aria-hidden="true"></span><div class="todo-bd"><p class="todo-t">{{ f.title }}</p>{% if f.action %}<p class="todo-why"><span class="act-hd">建议</span>{{ f.action }}</p>{% endif %}{% include "evidence.html" with f %}</div></li>
+        <li class="todo"><span class="box" aria-hidden="true"></span><div class="todo-bd"><p class="todo-t">{{ f.title }}</p>{% if f.action %}<p class="todo-why"><span class="act-hd">제안</span>{{ f.action }}</p>{% endif %}{% include "evidence.html" with f %}</div></li>
         {% endfor %}
       </ul>
     </div>
@@ -108,7 +108,7 @@
       <div class="chart">{{ charts.daily | raw }}</div>
       {% if has_daily_notes %}
       <ul class="days">
-        {% for d in daily %}{% if d.note %}<li class="day"><span class="day-d">{{ d.date | md }}<em>周{{ d.weekday }}</em></span><div class="day-bd"><p class="day-h">{{ d.note.headline }}</p>{% if d.note.points %}<ul class="points">{% for p in d.note.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}</div></li>{% endif %}{% endfor %}
+        {% for d in daily %}{% if d.note %}<li class="day"><span class="day-d">{{ d.date | md }}<em>({{ d.weekday }})</em></span><div class="day-bd"><p class="day-h">{{ d.note.headline }}</p>{% if d.note.points %}<ul class="points">{% for p in d.note.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}</div></li>{% endif %}{% endfor %}
       </ul>
       {% endif %}
     </div>
@@ -130,16 +130,16 @@
   <section class="sec sec-activity" id="sec-activity">
     {% include "sec_head.html" with sec.activity %}
     <div class="sec-bd panels">
-      <div class="panel"><p class="panel-hd">谁在说话</p>{% if tv.ascii %}<pre class="ascii">{% for r in ascii_senders %}{{ r.label }}
+      <div class="panel"><p class="panel-hd">참여자별 메시지</p>{% if tv.ascii %}<pre class="ascii">{% for r in ascii_senders %}{{ r.label }}
   {{ r.bar }} {{ r.value }}
 {% endfor %}</pre>{% else %}<div class="chart">{{ charts.senders | raw }}</div>{% endif %}</div>
-      <div class="panel"><p class="panel-hd">什么时候</p>{% if tv.ascii %}<pre class="ascii">{% for r in ascii_hourly %}{{ r.label }}:00 {{ r.bar }} {{ r.value }}
+      <div class="panel"><p class="panel-hd">시간대별 메시지</p>{% if tv.ascii %}<pre class="ascii">{% for r in ascii_hourly %}{{ r.label }}:00 {{ r.bar }} {{ r.value }}
 {% endfor %}</pre>{% else %}<div class="chart">{{ charts.hourly | raw }}</div>{% endif %}</div>
     </div>
   </section>
   {% endif %}
 
-  {% if empty %}<section class="sec sec-empty"><div class="sec-bd"><p>这段时间群里很安静，没有可总结的发言。</p></div></section>{% endif %}
+  {% if empty %}<section class="sec sec-empty"><div class="sec-bd"><p>이 기간에 요약할 메시지가 없습니다.</p></div></section>{% endif %}
 
   <footer class="foot">{% include "footnote.html" %}</footer>
 </main>

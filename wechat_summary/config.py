@@ -142,7 +142,7 @@ def parse_yaml(text: str) -> Any:
     lines: list[tuple[int, str]] = []
     for raw in text.splitlines():
         if "\t" in raw[: len(raw) - len(raw.lstrip())]:
-            raise _YamlError("缩进不能使用 Tab")
+            raise _YamlError("들여쓰기에 탭을 사용할 수 없습니다.")
         stripped = _strip_comment(raw)
         if stripped.strip() in ("", "---"):
             continue
@@ -162,7 +162,7 @@ def parse_yaml(text: str) -> Any:
             if ind < indent or not (content.startswith("- ") or content == "-"):
                 break
             if ind > indent:
-                raise _YamlError(f"列表缩进不一致：{content}")
+                raise _YamlError(f"목록의 들여쓰기가 일치하지 않습니다: {content}")
             rest = content[1:].strip()
             index += 1
             if not rest:
@@ -187,12 +187,12 @@ def parse_yaml(text: str) -> Any:
             if ind < indent:
                 break
             if ind > indent:
-                raise _YamlError(f"缩进不一致：{content}")
+                raise _YamlError(f"들여쓰기가 일치하지 않습니다: {content}")
             if content.startswith("- "):
                 break
             kv = _split_key(content)
             if kv is None:
-                raise _YamlError(f"无法解析：{content}")
+                raise _YamlError(f"형식을 읽을 수 없습니다: {content}")
             key, rest = kv
             key = _scalar(key) if key[:1] in "\"'" else key
             index += 1
@@ -210,7 +210,7 @@ def parse_yaml(text: str) -> Any:
         return {}
     value, index = block(0, lines[0][0])
     if index != len(lines):
-        raise _YamlError(f"无法解析：{lines[index][1]}")
+        raise _YamlError(f"형식을 읽을 수 없습니다: {lines[index][1]}")
     return value
 
 
@@ -227,7 +227,7 @@ def load_text_config(text: str, suffix: str) -> dict[str, Any]:
     if data is None:
         return {}
     if not isinstance(data, dict):
-        raise WSError("config_invalid", "配置文件顶层必须是映射（key: value）")
+        raise WSError("config_invalid", "설정 파일의 최상위 값은 키와 값의 매핑이어야 합니다.")
     return data
 
 
@@ -257,9 +257,9 @@ def load_config(explicit: str | None = None, *, required: bool = False) -> dict[
         try:
             user = load_text_config(path.read_text(encoding="utf-8-sig"), path.suffix.lower())
         except (ValueError, _YamlError) as exc:
-            raise WSError("config_invalid", f"配置文件解析失败：{path}：{exc}") from exc
+            raise WSError("config_invalid", f"설정 파일을 읽을 수 없습니다 ({path}): {exc}") from exc
     elif explicit or required:
-        raise WSError("config_invalid", f"配置文件不存在：{path}")
+        raise WSError("config_invalid", f"설정 파일이 없습니다: {path}")
     config = deep_merge(DEFAULTS, user)
     for env, (section, key) in ENV_OVERRIDES.items():
         if os.environ.get(env):
@@ -285,15 +285,15 @@ def _normalize(config: dict[str, Any]) -> None:
             render[key] = [v.strip() for v in value.split(",") if v.strip()]
     sets = config.get("group_sets") or {}
     if not isinstance(sets, dict):
-        raise WSError("config_invalid", "group_sets 必须是 {集合名: [群名或群ID, ...]}")
+        raise WSError("config_invalid", "group_sets 형식은 {모음 이름: [그룹 이름 또는 ID, ...]}이어야 합니다.")
     for name, members in list(sets.items()):
         if isinstance(members, str):
             sets[name] = [members]
         elif not isinstance(members, list):
-            raise WSError("config_invalid", f"group_sets.{name} 必须是列表")
+            raise WSError("config_invalid", f"group_sets.{name}은(는) 목록이어야 합니다.")
     config["group_sets"] = sets
     if str(config.get("week_start", "monday")).lower() not in WEEKDAYS:
-        raise WSError("config_invalid", "week_start 只能是 monday..sunday")
+        raise WSError("config_invalid", "week_start는 monday부터 sunday까지의 값 중 하나여야 합니다.")
 
 
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")

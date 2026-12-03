@@ -120,7 +120,7 @@ class ParseTests(unittest.TestCase):
     def test_system_and_revoke_and_pat(self):
         sys_msg = parse(row('"阿A"邀请"老B"加入了群聊', 10000))
         self.assertEqual(sys_msg.type, "system")
-        self.assertEqual(sys_msg.sender_name, "系统")
+        self.assertEqual(sys_msg.sender_name, "시스템")
         revoke = parse(row('<sysmsg type="revokemsg"><revokemsg><replacemsg><![CDATA["阿A" 撤回了一条消息]]></replacemsg></revokemsg></sysmsg>', 10002))
         self.assertEqual(revoke.type, "revoke")
         self.assertIn("撤回", revoke.text)

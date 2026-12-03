@@ -14,90 +14,90 @@ SEMANTIC_VERSION = 1
 # 字段规格：(字段名, 类型, 是否必填, 说明)
 ITEM_SPECS: dict[str, dict[str, Any]] = {
     "topics": {
-        "label": "主线话题",
+        "label": "주요 논의",
         "min": 1,
         "max": 8,
         "evidence": True,
         "fields": {
-            "title": ("str", True, "结论式标题，12-28 字，说清发生了什么或得出了什么，不要写成『关于 X 的讨论』"),
-            "summary": ("str", True, "2-4 句，像看完全程的群友在讲：谁提出、有什么分歧、最后落在哪"),
-            "points": ("list[str]", False, "2-5 条要点，每条一句"),
-            "quotes": ("list[quote]", False, "1-3 句关键原话，quote={msg_id, text}，text 必须是原文片段"),
-            "people": ("list[str]", False, "主要参与者显示名"),
-            "chat_id": ("str", False, "多群时标注话题来自哪个群"),
-            "tags": ("list[str]", False, "1-3 个短标签"),
+            "title": ("str", True, "무슨 일이 있었고 어떤 결론을 냈는지 보여 주는 제목"),
+            "summary": ("str", True, "제안한 사람, 이견, 최종 결론을 2~4문장으로 정리"),
+            "points": ("list[str]", False, "요점 2~5개를 각각 한 문장으로 작성"),
+            "quotes": ("list[quote]", False, "중요 인용 1~3개. quote={msg_id, text}의 text는 원문 일부"),
+            "people": ("list[str]", False, "주요 참여자의 표시 이름"),
+            "chat_id": ("str", False, "여러 채팅방이면 논의의 출처 지정"),
+            "tags": ("list[str]", False, "짧은 태그 1~3개"),
         },
     },
     "insights": {
-        "label": "观点与分歧",
+        "label": "의견과 이견",
         "min": 0,
         "max": 6,
         "evidence": True,
         "fields": {
-            "claim": ("str", True, "一句话观点或判断"),
-            "stance": ("str", False, "consensus 共识 | debate 分歧 | insight 洞见 | warning 风险"),
-            "detail": ("str", False, "补充说明，包括反方意见"),
-            "chat_id": ("str", False, "多群时标注来源群"),
+            "claim": ("str", True, "한 문장으로 정리한 의견 또는 판단"),
+            "stance": ("str", False, "consensus 합의 | debate 이견 | insight 관찰 | warning 위험"),
+            "detail": ("str", False, "반대 의견 등 추가 설명"),
+            "chat_id": ("str", False, "여러 채팅방이면 출처 지정"),
         },
     },
     "follow_ups": {
-        "label": "值得跟进",
+        "label": "후속 조치",
         "min": 0,
         "max": 8,
         "evidence": True,
         "fields": {
-            "title": ("str", True, "要跟进的事"),
-            "owner": ("str", False, "谁在负责/谁提出"),
-            "due": ("str", False, "时间点（只写聊天里出现过的）"),
-            "why": ("str", False, "为什么值得跟进"),
-            "chat_id": ("str", False, "多群时标注来源群"),
+            "title": ("str", True, "후속 조치 항목"),
+            "owner": ("str", False, "담당자 또는 제안자"),
+            "due": ("str", False, "메시지에서 확인한 기한"),
+            "why": ("str", False, "후속 조치가 필요한 이유"),
+            "chat_id": ("str", False, "여러 채팅방이면 출처 지정"),
         },
     },
     "for_me": {
-        "label": "与我相关",
+        "label": "나와 관련된 내용",
         "min": 0,
         "max": 8,
         "evidence": True,
         "fields": {
-            "title": ("str", True, "需要我知道或处理的事"),
-            "action": ("str", False, "建议动作：回复 / 确认 / 阅读 / 知悉"),
-            "chat_id": ("str", False, "多群时标注来源群"),
+            "title": ("str", True, "내가 확인하거나 처리할 일"),
+            "action": ("str", False, "제안하는 행동 (답장, 확인, 읽기 등)"),
+            "chat_id": ("str", False, "여러 채팅방이면 출처 지정"),
         },
     },
     "links": {
-        "label": "精选链接",
+        "label": "공유 링크",
         "min": 0,
         "max": 10,
         "evidence": True,
         "fields": {
-            "url": ("str", True, "必须来自 material.stats.links"),
-            "title": ("str", False, "链接标题"),
-            "note": ("str", True, "一句话说明为什么值得点开"),
+            "url": ("str", True, "material.stats.links에 있는 URL"),
+            "title": ("str", False, "링크 제목"),
+            "note": ("str", True, "참고할 이유를 한 문장으로 설명"),
         },
     },
     "daily": {
-        "label": "每日要点",
+        "label": "일별 요약",
         "min": 0,
         "max": 31,
         "evidence": True,
         "fields": {
-            "date": ("str", True, "YYYY-MM-DD，必须在报告范围内"),
-            "headline": ("str", True, "当天一句话"),
-            "points": ("list[str]", False, "1-4 条当天要点"),
+            "date": ("str", True, "보고 기간에 포함된 날짜 (YYYY-MM-DD)"),
+            "headline": ("str", True, "하루를 요약하는 한 문장"),
+            "points": ("list[str]", False, "그날의 요점 1~4개"),
         },
     },
 }
 
 TOP_FIELDS: dict[str, tuple[str, bool, str]] = {
-    "version": ("int", True, f"固定为 {SEMANTIC_VERSION}"),
-    "title": ("str", False, "报告主标题（可选，不填则用『群名 + 周期』）"),
-    "one_liner": ("str", True, "一句话总结整期，30-60 字，有判断不空泛"),
-    "mood": ("str", False, "群聊氛围，2-6 字，如『热烈但务实』"),
-    "editor_note": ("str", False, "编者按，1-3 句，可写本期观察或数据局限"),
+    "version": ("int", True, f"고정값 {SEMANTIC_VERSION}"),
+    "title": ("str", False, "보고서 제목 (생략 시 채팅방 이름과 기간 사용)"),
+    "one_liner": ("str", True, "기간 전체를 한 문장으로 구체적으로 요약"),
+    "mood": ("str", False, "대화 분위기를 짧게 설명"),
+    "editor_note": ("str", False, "보고서 해석이나 데이터 한계를 1~3문장으로 설명"),
 }
 
 STANCE_VALUES = {"consensus", "debate", "insight", "warning"}
-STANCE_LABELS = {"consensus": "共识", "debate": "分歧", "insight": "洞见", "warning": "风险"}
+STANCE_LABELS = {"consensus": "합의", "debate": "이견", "insight": "관찰", "warning": "위험"}
 
 
 def schema_for_period(period: str) -> dict[str, Any]:
@@ -113,23 +113,23 @@ def example_semantic(period: str, sample_ids: list[str], sample_url: str | None,
     ev = sample_ids[:2] or ["<msg_id>"]
     example: dict[str, Any] = {
         "version": SEMANTIC_VERSION,
-        "one_liner": "一句有判断的总结：今天群里真正发生了什么。",
-        "mood": "务实",
+        "one_liner": "해당 기간의 주요 결론을 한 문장으로 요약합니다.",
+        "mood": "실무 중심",
         "topics": [
             {
-                "title": "结论式标题：谁做了什么 / 得出了什么",
-                "summary": "谁提出了什么，谁给了反例，最后落在哪。",
-                "points": ["要点一", "要点二"],
-                "quotes": [{"msg_id": ev[0], "text": "从该消息原文里逐字摘的一句"}],
-                "people": ["发言人A", "发言人B"],
+                "title": "주요 결정 사항을 드러내는 제목",
+                "summary": "제안과 이견, 최종 결론을 요약합니다.",
+                "points": ["첫 번째 요점", "두 번째 요점"],
+                "quotes": [{"msg_id": ev[0], "text": "메시지 원문에서 그대로 가져온 문장"}],
+                "people": ["참여자 A", "참여자 B"],
                 "evidence": ev,
             }
         ],
-        "insights": [{"claim": "一句话观点", "stance": "debate", "detail": "正反两方各自理由", "evidence": ev[:1]}],
-        "follow_ups": [{"title": "要跟进的事", "owner": "某人", "evidence": ev[:1]}],
+        "insights": [{"claim": "의견을 한 문장으로 요약", "stance": "debate", "detail": "양쪽 의견의 근거", "evidence": ev[:1]}],
+        "follow_ups": [{"title": "후속 조치 항목", "owner": "담당자", "evidence": ev[:1]}],
         "for_me": [],
-        "links": ([{"url": sample_url, "note": "为什么值得点开", "evidence": ev[:1]}] if sample_url else []),
+        "links": ([{"url": sample_url, "note": "링크를 참고할 이유", "evidence": ev[:1]}] if sample_url else []),
     }
     if period in ("weekly", "monthly", "custom"):
-        example["daily"] = [{"date": sample_date or "YYYY-MM-DD", "headline": "当天一句话", "points": ["要点"], "evidence": ev[:1]}]
+        example["daily"] = [{"date": sample_date or "YYYY-MM-DD", "headline": "하루를 요약하는 한 문장", "points": ["요점"], "evidence": ev[:1]}]
     return example

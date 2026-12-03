@@ -131,8 +131,8 @@ def build_charts(report: dict[str, Any], palette: dict[str, str], style: str) ->
     peak_hour = stats.get("peak_hour")
     charts = {
         "hourly": bar_chart(hourly, [f"{h}" for h in range(24)], palette, style=style, highlight=peak_hour,
-                            title="24 小时发言分布", label_every=3),
-        "senders": hbar_chart([(s["name"], s["messages"]) for s in stats["top_senders"][:8]], palette, style=style, title="发言排行"),
+                            title="시간대별 메시지 수", label_every=3),
+        "senders": hbar_chart([(s["name"], s["messages"]) for s in stats["top_senders"][:8]], palette, style=style, title="참여자별 메시지 수"),
     }
     daily = stats.get("daily") or []
     if len(daily) > 1:
@@ -140,7 +140,7 @@ def build_charts(report: dict[str, Any], palette: dict[str, str], style: str) ->
         peak_idx = max(range(len(values)), key=lambda i: values[i]) if any(values) else None
         every = 1 if len(daily) <= 8 else (2 if len(daily) <= 16 else 5)
         charts["daily"] = bar_chart(values, [d["date"][5:].replace("-", "/") for d in daily], palette, style=style,
-                                    highlight=peak_idx, title="每日发言趋势", label_every=every, value_labels=len(daily) <= 10)
+                                    highlight=peak_idx, title="날짜별 메시지 수", label_every=every, value_labels=len(daily) <= 10)
         charts["daily_spark"] = sparkline(values, palette)
     else:
         charts["daily"] = ""

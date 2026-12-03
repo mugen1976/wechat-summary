@@ -1,5 +1,5 @@
 /* 瑞士网格：纯白底 + 黑红蓝黄四色；每章一块满宽色带，居中超大编号与标题，正文左侧同色粗竖线。 */
-body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,"Microsoft YaHei","PingFang SC",sans-serif}
+body{background:#fff;color:#111;font-family:"Helvetica Neue",Helvetica,Arial,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
 .sec-overview,.toc-overview{--a:#111;--k:#fff;--w:#111}
 .sec-topics,.toc-topics{--a:#e30613;--k:#fff;--w:#e30613}
 .sec-insights,.toc-insights{--a:#0047bb;--k:#fff;--w:#0047bb}

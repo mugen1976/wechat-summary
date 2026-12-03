@@ -34,7 +34,7 @@ def _f_hm(v: Any) -> str:
 
 def _f_md(v: Any) -> str:
     s = str(v or "")
-    return f"{int(s[5:7])}月{int(s[8:10])}日" if len(s) >= 10 and s[4] == "-" else s
+    return f"{int(s[5:7])}월 {int(s[8:10])}일" if len(s) >= 10 and s[4] == "-" else s
 
 
 def _f_date(v: Any) -> str:
@@ -144,7 +144,7 @@ def _eval_value(expr: str, ctx: list[dict[str, Any]]) -> Any:
             value = _Raw("" if value is None else str(value))
             continue
         if f not in FILTERS:
-            raise TemplateError(f"未知过滤器：{f}")
+            raise TemplateError(f"알 수 없는 필터: {f}")
         value = FILTERS[f](value)
     return value
 
@@ -206,12 +206,12 @@ class Template:
                         elif cur == "endif":
                             break
                         else:
-                            raise TemplateError(f"{self.name}: 意外的 {cur}")
+                            raise TemplateError(f"{self.name}: 예상하지 못한 {cur}")
                     nodes.append(("if", branches, else_body))
                 elif head == "for":
                     m = re.fullmatch(r"for\s+(\w+)\s+in\s+(.+)", stmt)
                     if not m:
-                        raise TemplateError(f"{self.name}: for 语法错误：{stmt}")
+                        raise TemplateError(f"{self.name}: for 구문 오류: {stmt}")
                     body = self._parse(("else", "endfor"))
                     empty: list[Any] = []
                     cur = self.tokens[self.pos][2:-2].strip()
@@ -224,15 +224,15 @@ class Template:
                     rest = stmt.split(None, 1)[1].strip()
                     m = re.fullmatch(r"""["']([^"']+)["'](?:\s+with\s+(\S+))?""", rest)
                     if not m:
-                        raise TemplateError(f"{self.name}: include 语法错误：{stmt}")
+                        raise TemplateError(f"{self.name}: include 구문 오류: {stmt}")
                     nodes.append(("include", m.group(1), m.group(2)))
                 else:
-                    raise TemplateError(f"{self.name}: 未知语句 {head}")
+                    raise TemplateError(f"{self.name}: 알 수 없는 구문 {head}")
                 continue
             nodes.append(("text", tok))
             self.pos += 1
         if until:
-            raise TemplateError(f"{self.name}: 缺少 {'/'.join(until)}")
+            raise TemplateError(f"{self.name}: {'/'.join(until)} 누락")
         return nodes
 
     def render(self, context: dict[str, Any]) -> str:
@@ -291,5 +291,5 @@ class Loader:
                     self.cache[name] = Template(path.read_text(encoding="utf-8"), self, name)
                     break
             else:
-                raise TemplateError(f"找不到模板 {name}（查找：{', '.join(str(d) for d in self.dirs)}）")
+                raise TemplateError(f"{name} 템플릿을 찾을 수 없습니다. 검색 경로: {', '.join(str(d) for d in self.dirs)}")
         return self.cache[name]

@@ -51,25 +51,25 @@ def preflight() -> dict[str, Any]:
 
     v = sys.version_info
     add("Python", v >= (3, 10), f"{v.major}.{v.minor}.{v.micro}（{sys.executable}）",
-        fix="安装 Python 3.10 以上：winget install Python.Python.3.12")
+        fix="Python 3.10 이상 설치: winget install Python.Python.3.12")
     if v < (3, 14):
         try:
             import zstandard  # noqa: F401
 
-            add("zstandard", True, "已安装")
+            add("zstandard", True, "설치됨")
         except ImportError:
-            add("zstandard", False, "未安装（读取微信长消息需要）", fix="install 会自动 pip install zstandard")
+            add("zstandard", False, "설치되지 않음 (긴 WeChat 메시지를 읽는 데 필요)", fix="install 명령으로 zstandard를 설치합니다.")
     else:
-        add("zstandard", True, "Python 3.14+ 自带 compression.zstd")
+        add("zstandard", True, "Python 3.14 이상에 compression.zstd 포함")
     git = shutil.which("git")
-    add("git", bool(git), git or "未找到，setup 会改为下载源码压缩包", required=False)
+    add("git", bool(git), git or "Git을 찾지 못했습니다. setup은 소스 ZIP을 사용합니다.", required=False)
     browser = find_browser()
-    add("Chrome/Edge", bool(browser), browser or "未找到，PNG 长图不可用（MD/HTML 不受影响）", required=False)
+    add("Chrome/Edge", bool(browser), browser or "브라우저를 찾지 못했습니다. Markdown과 HTML은 생성할 수 있습니다.", required=False)
     codex = find_codex()
-    add("Codex", bool(codex), codex or "未找到 codex 可执行文件，定时任务无法唤起 Codex", required=False)
+    add("Codex", bool(codex), codex or "Codex 실행 파일을 찾지 못해 예약 작업에서 Codex를 실행할 수 없습니다.", required=False)
     skill_md = REPO_ROOT / "SKILL.md"
     bom = skill_md.read_bytes()[:3] == b"\xef\xbb\xbf" if skill_md.is_file() else False
-    add("SKILL.md", skill_md.is_file() and not bom, "带 UTF-8 BOM，Codex 会加载失败" if bom else str(skill_md))
+    add("SKILL.md", skill_md.is_file() and not bom, "UTF-8 BOM이 있어 Codex에서 읽을 수 없습니다." if bom else str(skill_md))
     return {"ok": all(c["ok"] for c in checks if c["required"]), "checks": checks}
 
 
@@ -81,8 +81,8 @@ def ensure_deps(checks: list[dict[str, Any]]) -> list[str]:
                                    "-q", "zstandard>=0.22"], capture_output=True, text=True,
                                   encoding="utf-8", errors="replace")
             if proc.returncode != 0:
-                raise WSError("install_failed", "安装 zstandard 失败", details={"stderr": proc.stderr[-800:]})
-            c.update(ok=True, detail="已自动安装")
+                raise WSError("install_failed", "zstandard 설치에 실패했습니다.", details={"stderr": proc.stderr[-800:]})
+            c.update(ok=True, detail="자동 설치 완료")
             done.append("zstandard")
     return done
 
@@ -114,8 +114,8 @@ def link_skill(base: Path, force: bool = False) -> dict[str, Any]:
         if _points_to(dest, REPO_ROOT):
             return {"path": str(dest), "status": "ok"}
         if not force:
-            raise WSError("install_conflict", f"{dest} 已存在且不是本技能",
-                          hint="确认可以替换后加 --force；会移除旧的链接，普通目录会改名备份为 .bak。")
+            raise WSError("install_conflict", f"{dest}에 다른 스킬이 있습니다.",
+                          hint="교체 여부를 확인한 뒤 --force를 사용하세요. 기존 링크는 제거되고 일반 폴더는 .bak으로 이름이 바뀝니다.")
         if _is_link(dest):
             os.rmdir(dest) if os.name == "nt" else dest.unlink()
         else:
@@ -127,7 +127,7 @@ def link_skill(base: Path, force: bool = False) -> dict[str, Any]:
     if os.name == "nt":
         proc = subprocess.run(["cmd", "/c", "mklink", "/J", str(dest), str(REPO_ROOT)], capture_output=True)
         if proc.returncode != 0:
-            raise WSError("install_failed", f"创建目录联接失败：{dest}",
+            raise WSError("install_failed", f"디렉터리 연결을 만들지 못했습니다: {dest}",
                           details={"stderr": proc.stderr.decode("gbk", "replace")[-300:]})
     else:
         dest.symlink_to(REPO_ROOT, target_is_directory=True)
@@ -172,7 +172,7 @@ def resolve_agents(requested: list[str] | None) -> tuple[list[str], set[str]]:
         elif name in AGENT_DIRS:
             add(name, True)
         else:
-            raise WSError("install_failed", f"不支持的 Agent：{name}（可选 {', '.join(AGENT_DIRS)}, all, auto）")
+            raise WSError("install_failed", f"지원하지 않는 에이전트: {name}. 가능한 값은 {', '.join(AGENT_DIRS)}, all, auto입니다.")
     return out, explicit
 
 
@@ -200,13 +200,13 @@ def run_install(args: Any) -> tuple[dict[str, Any], int]:
     if skipped:
         result["skipped"] = skipped
     if not result["links"]:
-        raise WSError("install_conflict", "所有目标位置都已有同名技能，未安装",
-                      hint="确认可以替换后用 --agent 点名并加 --force。", details={"skipped": skipped})
+        raise WSError("install_conflict", "모든 대상에 같은 이름의 스킬이 있습니다.",
+                      hint="교체 여부를 확인한 뒤 --agent로 대상을 지정하고 --force를 사용하세요.", details={"skipped": skipped})
     skill_md = REPO_ROOT / "SKILL.md"
     result["status"] = "ready"
     result["skill_md"] = str(skill_md)
-    result["next"] = (f"无需重启：现在读取 {skill_md} 的「首次接入」，从第 1 步 setup --json 开始，"
-"在当前对话里继续带用户完成取钥、选群、选风格、定时。"
-                      "之后新开会话可直接说“出个群日报”或输入 $wechat-summary。")
-    result["update"] = "更新技能：重新运行同一条安装命令即可（git 安装会 pull，压缩包安装会整体替换，配置和报告不受影响）。"
+    result["next"] = (f"재시작할 필요가 없습니다. {skill_md}에서 초기 설정을 확인하세요. "
+"데이터 소스, 보고서 대상, 테마, 예약을 설정할 수 있습니다. "
+                      "Codex에서 ‘그룹 일간 보고서 만들어 줘’라고 요청하거나 $wechat-summary를 입력하세요.")
+    result["update"] = "같은 설치 명령으로 스킬을 업데이트할 수 있습니다. Git 설치는 pull을 사용하고 ZIP 설치는 소스 폴더를 교체합니다."
     return result, EXIT_OK

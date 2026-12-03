@@ -1,23 +1,20 @@
-# 示例（全部为虚构数据）
+# 예시 데이터
 
-| 文件 | 说明 |
-|---|---|
-| `group-messages.json` | 统一消息 JSON：2 个虚构群、2026-10-19 至 10-23 共 35 条消息，含引用、链接、文件、zstd 长消息、系统消息、撤回、同名消歧、提示注入测试句 |
-| `semantic.weekly.json` | 针对上面数据的周报语义稿示例（模拟 Agent 输出），可直接通过 `validate` |
+| 파일 | 내용 |
+| --- | --- |
+| `group-messages.json` | 가상의 채팅방 두 곳에서 나눈 메시지. 인용, 링크, 파일, 압축 메시지, 시스템 메시지 등 파서 검증 사례를 포함합니다. |
+| `semantic.weekly.json` | 위 데이터를 바탕으로 작성한 한국어 주간 보고서 요약. 원문 인용과 채팅 이름은 예시 메시지와 같습니다. |
 
-生成同样数据的明文镜像（WeinanHu 目录布局）：
+같은 예시의 SQLite 사본도 생성할 수 있습니다.
 
-```bash
-python -m wechat_summary.demo_data ./demo-mirror
-```
+~~~powershell
+python -m wechat_summary.demo_data ./output/demo-mirror
+~~~
 
-用 JSON 跑通全流程：
+테마 비교 페이지는 다음 명령으로 만듭니다. `--out`에는 새 폴더를 지정하세요.
 
-```bash
-python wechat_summary.py prepare --source-json examples/group-messages.json \
-  --chats "独立开发者交流群,周末徒步小队" --period weekly --date 2026-10-21 --out-root ./out
-python wechat_summary.py validate --run <run_dir> --semantic examples/semantic.weekly.json
-python wechat_summary.py render --run <run_dir> --theme all --format md,html,png
-```
+~~~powershell
+python wechat_summary.py previews --out ./output/example-themes --json
+~~~
 
-示例语义稿里有 `for_me`，需要在配置里设置 `me.names: [阿栗]`（或 `me.ids: [wxid_demo_self]`），否则校验会提示“未配置我的身份”。
+예시 요약을 직접 검증할 경우 `me.ids`에 `wxid_demo_self`를 지정해야 `for_me` 항목이 검증됩니다.

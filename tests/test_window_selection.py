@@ -50,7 +50,7 @@ class WindowTests(unittest.TestCase):
         w = win("weekly", date_text="2026-10-28")
         self.assertEqual(w.since, datetime(2026, 10, 26, tzinfo=TZ))
         self.assertEqual(w.slug(), "2026-W44")
-        self.assertEqual(w.range_text(), "2026-10-26 至 2026-11-01")
+        self.assertEqual(w.range_text(), "2026-10-26 ~ 2026-11-01")
 
     def test_monthly_default_previous_month_across_year(self):
         w = win("monthly", now=self.now)
@@ -66,7 +66,7 @@ class WindowTests(unittest.TestCase):
     def test_custom(self):
         w = win("custom", since="2026-10-01T08:00", until="2026-10-02T08:00")
         self.assertEqual(w.period, "custom")
-        self.assertEqual(w.range_text(), "2026-10-01 08:00 至 2026-10-02 08:00")
+        self.assertEqual(w.range_text(), "2026-10-01 08:00 ~ 2026-10-02 08:00")
         self.assertEqual(len(w.days), 2)
 
     def test_since_until_forces_custom(self):
@@ -117,7 +117,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_multi_label_and_errors(self):
         chats, label = resolve_chats(self.chats, names=["AI 产品群", "前端交流"], group_set=None, group_sets={})
-        self.assertEqual(label, "AI 产品群等2群")
+        self.assertEqual(label, "AI 产品群 외 1개")
         with self.assertRaises(WSError):
             resolve_chats(self.chats, names=[], group_set=None, group_sets={})
         with self.assertRaises(WSError) as ctx:

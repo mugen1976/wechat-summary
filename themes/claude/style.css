@@ -1,6 +1,6 @@
 /* Claude 暖调：米色纸张 + 白色章节卡；每章顶部色条、方块编号、虚线分隔，章节色各不相同。 */
-body{background:#f3eee4;color:#3d3929;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
-.mast-title,.sec-title,.topic-title,.kpi strong,.sec-no,.topic-no,.lnk-no{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif}
+body{background:#f3eee4;color:#3d3929;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.mast-title,.sec-title,.topic-title,.kpi strong,.sec-no,.topic-no,.lnk-no{font-family:"Noto Serif KR","Nanum Myeongjo","Batang","BatangChe",Georgia,serif}
 .sec-overview,.toc-overview{--a:#3d3929;--t:#efe9dc}
 .sec-topics,.toc-topics{--a:#c96442;--t:#f8e6dc}
 .sec-insights,.toc-insights{--a:#5a7d66;--t:#e3eee5}
@@ -34,7 +34,7 @@ body{background:#f3eee4;color:#3d3929;font-family:-apple-system,"PingFang SC","M
 .sec-title{font-size:22px;font-weight:700;color:#2b2818;padding:0 8px 4px;box-shadow:inset 0 -9px 0 var(--t);border-bottom:3px solid var(--a)}
 .sec-no{font:700 22px Georgia,serif;color:var(--a)}
 .sec-en{font:italic 12px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--a);margin-top:4px}
-.sec-count{font:normal 12px -apple-system,"Microsoft YaHei",sans-serif;letter-spacing:0;text-transform:none;border-radius:99px;padding:0 9px;background:var(--t);color:var(--a);font-weight:700}
+.sec-count{font:normal 12px -apple-system,"Malgun Gothic",sans-serif;letter-spacing:0;text-transform:none;border-radius:99px;padding:0 9px;background:var(--t);color:var(--a);font-weight:700}
 
 .kpi{background:var(--t);border-radius:12px;padding:12px 14px}
 .kpi strong{font-size:26px;color:#2b2818}
@@ -48,7 +48,7 @@ body{background:#f3eee4;color:#3d3929;font-family:-apple-system,"PingFang SC","M
 .topic-sum{color:#4a4535}
 .chip{background:var(--t);color:var(--a);border-radius:99px;padding:0 9px;font-size:12px}
 .points li::before{background:var(--a)}
-.quote{background:var(--t);border-left:3px solid var(--a);border-radius:0 10px 10px 0;padding:8px 12px;font-family:"Noto Serif SC","Songti SC",serif}
+.quote{background:var(--t);border-left:3px solid var(--a);border-radius:0 10px 10px 0;padding:8px 12px;font-family:"Noto Serif KR","Batang",serif}
 .quote cite{color:#8a8578}
 .people{color:#8a8578}
 .people-hd{color:var(--a);font-weight:700}

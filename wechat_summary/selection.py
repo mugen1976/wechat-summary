@@ -1,4 +1,4 @@
-"""群聊选择：群名必须精确且唯一，否则停下让用户改用群 ID。"""
+"""채팅방 이름은 정확히 일치해야 한다. 이름이 중복되면 채팅방 ID로 선택한다."""
 from __future__ import annotations
 
 import unicodedata
@@ -15,7 +15,7 @@ def _norm(text: str) -> str:
 def resolve_one(query: str, chats: list[Chat]) -> Chat:
     q = _norm(query)
     if not q:
-        raise WSError("chat_not_found", "群名不能为空")
+        raise WSError("chat_not_found", "채팅방 이름을 입력하세요.")
     by_id = [c for c in chats if c.id == q]
     if by_id:
         return by_id[0]
@@ -26,13 +26,13 @@ def resolve_one(query: str, chats: list[Chat]) -> Chat:
     if len(unique) > 1:
         raise WSError(
             "chat_ambiguous",
-            f"“{query}”匹配到 {len(unique)} 个同名群",
+            f"‘{query}’ 이름과 일치하는 채팅방이 {len(unique)}개입니다.",
             details=[c.to_dict() for c in unique.values()],
         )
     fuzzy = [c for c in chats if q.lower() in _norm(c.name).lower() or (c.remark and q.lower() in _norm(c.remark).lower())]
     raise WSError(
         "chat_not_found",
-        f"没有名为“{query}”的群" + ("，但找到以下相近候选" if fuzzy else ""),
+        f"‘{query}’ 채팅방을 찾을 수 없습니다." + (" 비슷한 이름의 채팅방을 확인하세요." if fuzzy else ""),
         details=[c.to_dict() for c in fuzzy[:10]] or None,
     )
 
@@ -49,12 +49,12 @@ def resolve_chats(
     label = ""
     if group_set:
         if group_set not in group_sets:
-            raise WSError("group_set_unknown", f"未定义的群组集合：{group_set}", details=sorted(group_sets))
+            raise WSError("group_set_unknown", f"정의되지 않은 그룹 모음: {group_set}", details=sorted(group_sets))
         queries.extend(str(x) for x in group_sets[group_set])
         label = group_set
     queries.extend(names)
     if not queries:
-        raise WSError("chat_not_found", "请用 --chats 或 --group-set 指定至少一个群")
+        raise WSError("chat_not_found", "--chats 또는 --group-set으로 채팅방을 하나 이상 지정하세요.")
     resolved: list[Chat] = []
     seen: set[str] = set()
     errors: list[dict[str, Any]] = []
@@ -71,5 +71,5 @@ def resolve_chats(
         first = errors[0]
         raise WSError(first["code"], "；".join(e["message"] for e in errors), details=errors)
     if not label:
-        label = resolved[0].name if len(resolved) == 1 else f"{resolved[0].name}等{len(resolved)}群"
+        label = resolved[0].name if len(resolved) == 1 else f"{resolved[0].name} 외 {len(resolved) - 1}개"
     return resolved, label

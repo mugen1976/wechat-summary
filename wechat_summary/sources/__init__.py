@@ -36,13 +36,13 @@ def open_source(
         from .json_source import JsonSource
 
         if not src.get("path"):
-            raise WSError("source_not_configured", "source.type=json 但未填写 source.path")
+            raise WSError("source_not_configured", "source.type이 json이지만 source.path가 비어 있습니다.")
         return JsonSource(src["path"], tz=tz, me=me)
     if kind == "decrypted_dir":
         from .decrypted_dir import DecryptedDirSource
 
         if not src.get("path") and not (src.get("paths") or {}):
-            raise WSError("source_not_configured", "未配置解密镜像目录 source.path")
+            raise WSError("source_not_configured", "평문 사본 폴더 source.path가 설정되어 있지 않습니다.")
         return DecryptedDirSource(
             src.get("path") or "",
             tz=tz,
@@ -50,7 +50,7 @@ def open_source(
             account=account or src.get("account") or "",
             paths=src.get("paths") or {},
         )
-    raise WSError("config_invalid", f"不支持的 source.type：{kind}（可选 decrypted_dir / json）")
+    raise WSError("config_invalid", f"지원하지 않는 source.type: {kind}. decrypted_dir 또는 json을 선택하세요.")
 
 
 __all__ = ["Source", "open_source"]

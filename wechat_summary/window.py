@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta, tzinfo
 from .config import WEEKDAYS
 from .errors import WSError
 
-PERIOD_LABELS = {"daily": "日报", "weekly": "周报", "monthly": "月报", "custom": "专题报告"}
+PERIOD_LABELS = {"daily": "일간 보고서", "weekly": "주간 보고서", "monthly": "월간 보고서", "custom": "기간별 보고서"}
 
 
 @dataclass(frozen=True)
@@ -39,8 +39,8 @@ class Window:
             last = (end - timedelta(days=1)).date()
             if last == start.date():
                 return start.strftime("%Y-%m-%d")
-            return f"{start:%Y-%m-%d} 至 {last:%Y-%m-%d}"
-        return f"{start:%Y-%m-%d %H:%M} 至 {end:%Y-%m-%d %H:%M}"
+            return f"{start:%Y-%m-%d} ~ {last:%Y-%m-%d}"
+        return f"{start:%Y-%m-%d %H:%M} ~ {end:%Y-%m-%d %H:%M}"
 
     def slug(self) -> str:
         start, end = self.since, self.until
@@ -70,13 +70,13 @@ class Window:
 def parse_point(text: str, tz: tzinfo) -> datetime:
     value = str(text).strip()
     if not value:
-        raise WSError("window_invalid", "时间不能为空")
+        raise WSError("window_invalid", "시간을 입력하세요.")
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return datetime.combine(date.fromisoformat(value), time(0), tzinfo=tz)
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00").replace(" ", "T", 1))
     except ValueError as exc:
-        raise WSError("window_invalid", f"无法解析时间：{value}") from exc
+        raise WSError("window_invalid", f"시간 형식을 읽을 수 없습니다: {value}") from exc
     return dt.replace(tzinfo=tz) if dt.tzinfo is None else dt.astimezone(tz)
 
 
@@ -104,22 +104,22 @@ def compute_window(
     now: datetime | None = None,
 ) -> Window:
     if period not in PERIOD_LABELS:
-        raise WSError("window_invalid", f"未知周期：{period}")
+        raise WSError("window_invalid", f"지원하지 않는 주기: {period}")
     now = (now or datetime.now(tz)).astimezone(tz)
     ws = WEEKDAYS.index(str(week_start).lower())
 
     if since or until:
         if not (since and until):
-            raise WSError("window_invalid", "--since 与 --until 需要同时提供")
+            raise WSError("window_invalid", "--since와 --until을 함께 입력하세요.")
         if date_text:
-            raise WSError("window_invalid", "--date 不能与 --since/--until 同时使用")
+            raise WSError("window_invalid", "--date와 --since 또는 --until을 함께 사용할 수 없습니다.")
         start, end = parse_point(since, tz), parse_point(until, tz)
         if end <= start:
-            raise WSError("window_invalid", "--until 必须晚于 --since")
+            raise WSError("window_invalid", "--until은 --since보다 늦어야 합니다.")
         return Window("custom", start, end, tz_name)
 
     if period == "custom":
-        raise WSError("window_invalid", "custom 周期需要 --since 与 --until")
+        raise WSError("window_invalid", "custom 주기에는 --since와 --until이 필요합니다.")
 
     anchor: date
     explicit = date_text is not None

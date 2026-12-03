@@ -1,37 +1,27 @@
-# wechat-summary 安装指引（给 Agent 看）
+# wechat-summary 설치
 
-用户把这个文件或仓库地址交给你，说“安装/接入微信群聊总结”时，按下面做。整个过程只有标注“问用户”的地方需要停下来，其他都直接执行。
+Windows PowerShell에서 이 저장소를 기준으로 설치 또는 업데이트합니다. Python 3.10 이상이 필요합니다.
 
-## 1. 安装或更新技能
+~~~powershell
+python wechat_summary.py install --agent codex --json
+~~~
 
-在 Windows PowerShell 里执行一条命令（重复执行就是更新）：
+공식 설치 스크립트로 사용자 홈에 소스를 내려받아 설치하는 방법도 있습니다.
 
-```powershell
-irm https://raw.githubusercontent.com/Andrew-liu/wechat-summary/main/install.ps1 | iex
-```
+~~~powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Andrew-liu/wechat-summary/main/install.ps1))) -Agent codex
+~~~
 
-- 你是 Claude Code 就加参数：`& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Andrew-liu/wechat-summary/main/install.ps1))) -Agent claude`；With 用 `-Agent with`。不加时默认 `auto`：装进 Codex，并顺带装进本机检测到的 Claude Code / With。
-- 用户给的是本地目录或 zip 时：`powershell -ExecutionPolicy Bypass -File <目录>\install.ps1 -Source <目录或zip>`。
-- 命令需要联网，并写入用户目录 `~/.wechat-report/skill` 和 Agent 的 skills 目录。沙箱拦截时申请提权后重跑，不要换别的安装方式。
+로컬 저장소 또는 ZIP이 이미 있으면 `install.ps1 -Source <폴더_또는_ZIP>`을 사용할 수 있습니다. `-Agent`의 기본값 `auto`는 Codex와 이 PC에 감지된 에이전트를 대상으로 합니다. `codex`, `claude`, `with`, `all`을 명시할 수도 있습니다.
 
-脚本先打印几行 `[wechat-summary] ...` 进度，最后输出一个 JSON：
+## 설치 결과
 
-- `status` 为 `ready`：记下 `skill_md`，进入第 2 步。
-- `status` 为 `needs_user`：`code=python_missing` 时问用户能否执行 `fix` 里的 winget 命令安装 Python；`preflight` 里 `required` 为 true 且未通过的项按 `fix` 处理。处理完重跑同一条命令。
-- `status` 为 `error`：按 `fix` 处理。涉及删除目录、`--force`、`git stash` 的，先问用户。
+- `ready`이면 JSON의 `links` 및 `skill_md`에서 등록 위치를 확인합니다.
+- `needs_user`이면 `preflight`에서 필수 항목과 해결 방법을 확인합니다.
+- `error`이면 `code`와 `fix`를 확인합니다. 폴더를 교체하거나 기존 작업을 임시 저장해야 하면 먼저 그 내용을 확인합니다.
 
-## 2. 在当前对话继续接入
+기본 설치 위치는 `~/.wechat-report/skill`이며 설정은 `~/.wechat-report/config.yaml`에 있습니다. 설치 후 Codex에서 `$wechat-summary`로 호출할 수 있습니다.
 
-不用重启，也不用让用户新开会话：读取 JSON 里 `skill_md` 指向的 `SKILL.md`，从「首次接入」第 1 步 `setup --json` 开始往下走。之后只会在这几处问用户：
+## 데이터 소스 설정
 
-1. 取钥：会关闭微信，用户同意后再执行；看到提示时请用户在桌面双击打开微信。
-2. 选群：给出最近活跃的群让用户勾选，并给这组群起个名字。
-3. 选风格：给用户看 8 种风格的预览页，再定默认风格和是否出长图。
-4. 定时：要不要每天或每周自动出报告，几点出。
-
-全部完成后，用刚选的群出第一份报告交给用户，并告诉用户技能装在哪里（`skill_md` 路径）、以后怎么调用（直接说“出个群日报”，或在 Codex 里输入 `$wechat-summary`）。
-
-## 边界
-
-- 安装脚本不碰微信、不取钥、不读聊天记录；技能目录里不存任何用户数据（配置在 `~/.wechat-report/config.yaml`，报告默认在 `~/Documents/wechat-summary`）。
-- 目前只支持 Windows 上的微信 4.x 桌面版。
+접근 권한이 있는 평문 SQLite 사본이나 메시지 JSON을 지정하세요. 기존에 연결해 둔 소스는 `doctor --json`으로 확인할 수 있습니다. 메인 보고서 출력 경로의 기본값은 `~/Documents/wechat-summary`입니다. [Windows 설정 안내](docs/setup-windows.md)

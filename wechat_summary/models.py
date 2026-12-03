@@ -16,11 +16,11 @@ MESSAGE_TYPES = (
 NON_MATERIAL_TYPES = frozenset({"system", "revoke", "pat", "emoji", "call", "unknown"})
 
 TYPE_LABELS = {
-    "text": "文本", "image": "图片", "voice": "语音", "video": "视频", "emoji": "表情",
-    "link": "链接", "file": "文件", "quote": "引用回复", "forward": "合并转发",
-    "miniprogram": "小程序", "channels": "视频号", "location": "位置", "card": "名片",
-    "pat": "拍一拍", "revoke": "撤回", "redpacket": "红包", "transfer": "转账",
-    "call": "通话", "system": "系统消息", "unknown": "其他",
+    "text": "텍스트", "image": "이미지", "voice": "음성", "video": "동영상", "emoji": "이모티콘",
+    "link": "링크", "file": "파일", "quote": "인용 답장", "forward": "묶음 전달",
+    "miniprogram": "미니 프로그램", "channels": "채널", "location": "위치", "card": "연락처 카드",
+    "pat": "톡톡", "revoke": "메시지 회수", "redpacket": "홍바오", "transfer": "송금",
+    "call": "통화", "system": "시스템 메시지", "unknown": "기타",
 }
 
 

@@ -50,7 +50,7 @@ def make_report(period="daily", multi=False, empty=False, stats_only=False):
         "daily": [] if (empty or period == "daily") else [{"date": "2026-10-19", "headline": "第一天", "points": ["p"], "evidence": ["m1"]}],
     }
     if stats_only:
-        semantic.update(topics=[], insights=[], follow_ups=[], for_me=[], daily=[], one_liner="仅统计版")
+        semantic.update(topics=[], insights=[], follow_ups=[], for_me=[], daily=[], one_liner="통계만 포함")
     groups = [{"chat_id": "a@chatroom", "chat_name": "A群", "messages": 7, "senders": 2, "links": 1, "top_senders": [], "peak_hour": 9},
               {"chat_id": "b@chatroom", "chat_name": "B群", "messages": 3, "senders": 1, "links": 0, "top_senders": [], "peak_hour": 10}] if multi else None
     return {
@@ -91,7 +91,7 @@ class ThemeRenderTests(unittest.TestCase):
                     self.assertNotIn("<i>总结</i>", html_text)
                     self.assertIn("not-verified", html_text)
                     if name == "stats_only":
-                        self.assertIn("仅统计版", html_text)
+                        self.assertIn("통계만 포함", html_text)
                     if not kw.get("empty") and not kw.get("stats_only"):
                         self.assertIn("话题一", html_text)
                     # 模板语法不能泄漏
@@ -105,10 +105,10 @@ class ThemeRenderTests(unittest.TestCase):
                 self.assertIn("semantic_truth: not-verified", md)
                 self.assertNotIn("<script>", md)
         md = render_markdown(make_report(period="weekly", multi=True))
-        self.assertIn("## 每日动态", md)
-        self.assertIn("## 分群概览", md)
+        self.assertIn("## 일별 요약", md)
+        self.assertIn("## 채팅방별 개요", md)
         self.assertIn("[文章](https://example.com/a?x=1&y=2)", md)
-        self.assertIn("## 证据索引", md)
+        self.assertIn("## 근거 메시지", md)
 
 
 class TemplateEngineTests(unittest.TestCase):
@@ -130,7 +130,7 @@ class TemplateEngineTests(unittest.TestCase):
         self.assertEqual(self.render("{% for i in xs %}x{% else %}none{% endfor %}", xs=[]), "none")
 
     def test_filters_and_paths(self):
-        self.assertEqual(self.render("{{ d.v | pct }} {{ t | md }} {{ n | pad2 }}", d={"v": 0.256}, t="2026-10-05T09:00", n=3), "26% 10月5日 03")
+        self.assertEqual(self.render("{{ d.v | pct }} {{ t | md }} {{ n | pad2 }}", d={"v": 0.256}, t="2026-10-05T09:00", n=3), "26% 10월 5일 03")
         self.assertEqual(self.render("{{ xs.1 }}", xs=["a", "b"]), "b")
 
     def test_view_daily_rows(self):

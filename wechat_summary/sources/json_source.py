@@ -42,15 +42,15 @@ class JsonSource(Source):
         super().__init__(tz=tz, me=me)
         self.path = Path(path).expanduser()
         if not self.path.is_file():
-            raise WSError("source_not_found", f"JSON 数据源不存在：{self.path}")
+            raise WSError("source_not_found", f"JSON 데이터 소스가 없습니다: {self.path}")
         try:
             data = json.loads(self.path.read_text(encoding="utf-8-sig"))
         except ValueError as exc:
-            raise WSError("database_unreadable", f"JSON 解析失败：{exc}") from exc
+            raise WSError("database_unreadable", f"JSON을 읽을 수 없습니다: {exc}") from exc
         if isinstance(data, list):
             data = {"messages": data}
         if not isinstance(data, dict) or not isinstance(data.get("messages"), list):
-            raise WSError("schema_unrecognized", "JSON 需包含 messages 数组")
+            raise WSError("schema_unrecognized", "JSON에 messages 배열이 필요합니다.")
         self._chats: dict[str, Chat] = {}
         self._members: dict[str, dict[str, Member]] = {}
         self._raw_messages: list[dict[str, Any]] = data["messages"]
@@ -102,7 +102,7 @@ class JsonSource(Source):
                 continue
             mtype = str(m.get("type") or "text")
             if mtype not in MESSAGE_TYPES:
-                mtype = "text" if mtype in ("文本", "") else "unknown"
+                mtype = "text" if mtype in ("텍스트", "文本", "") else "unknown"
             member = members.get(sender_id)
             name = member.display() if member else str(m.get("sender_name") or m.get("sender") or sender_id)
             text = str(m.get("text") if m.get("text") is not None else m.get("content") or "")

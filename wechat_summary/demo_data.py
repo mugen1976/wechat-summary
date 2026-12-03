@@ -207,12 +207,12 @@ def build(out: Path, start_date: str = "2026-10-19") -> Path:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="生成合成的微信明文镜像（虚构数据）")
+    p = argparse.ArgumentParser(description="가상 WeChat 메시지로 평문 SQLite 사본 만들기")
     p.add_argument("out")
-    p.add_argument("--start", default="2026-10-19", help="第 1 天日期（周一）")
+    p.add_argument("--start", default="2026-10-19", help="첫날 날짜 (월요일)")
     a = p.parse_args()
     storage = build(Path(a.out), a.start)
-    print(f"已生成：{storage}")
+    print(f"사본 생성 완료: {storage}")
 
 
 if __name__ == "__main__":

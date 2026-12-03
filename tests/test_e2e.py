@@ -116,8 +116,8 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual(report["semantic"]["topics"][3]["chat_name"], "周末徒步小队")
         self.assertEqual(len(report["groups"]), 2)
         md = (rd / "report.md").read_text(encoding="utf-8")
-        self.assertIn("定价之争落地", md)
-        self.assertIn("## 每日动态", md)
+        self.assertIn("98위안 일회 구매", md)
+        self.assertIn("## 일별 요약", md)
         html_text = (rd / "report.newspaper.html").read_text(encoding="utf-8")
         self.assertIn("凤凰岭", html_text)
 
@@ -139,7 +139,7 @@ class EndToEndTests(unittest.TestCase):
         status, code = render_run(cfg, result["run_dir"], themes=["claude"], formats=["md", "html"], stats_only=True)
         self.assertEqual(code, 0)
         md = (Path(result["reports"][0]["dir"]) / "report.md").read_text(encoding="utf-8")
-        self.assertIn("没有发言", md)
+        self.assertIn("요약할 메시지가 없습니다", md)
 
     def test_validate_rejects_without_semantic(self):
         cfg = config()
@@ -147,7 +147,7 @@ class EndToEndTests(unittest.TestCase):
                          mode="merged", out_root=str(self.tmp / "out"), now=None, source_overrides={"source_dir": self.mirror})
         payload, code = validate_run(result["run_dir"])
         self.assertEqual(code, 1)
-        self.assertIn("缺少", payload["errors"][0])
+        self.assertIn("파일 누락", payload["errors"][0])
         with self.assertRaises(WSError):
             render_run(cfg, result["run_dir"], themes=["claude"], formats=["md"], stats_only=False)
 

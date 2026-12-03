@@ -8,29 +8,29 @@ EXIT_FAIL = 1
 EXIT_PARTIAL = 2
 
 HINTS: dict[str, str] = {
-    "config_invalid": "检查配置文件语法；可参考仓库根目录的 config.example.yaml。",
-    "source_not_configured": "运行 setup 自动接入；或复制 config.example.yaml 到 ~/.wechat-report/config.yaml 并填写 source.path，或临时使用 --source-dir / --source-json。",
-    "source_not_found": "运行 setup 自动安装外部工具并生成解密镜像（见 docs/setup-windows.md）。",
-    "layout_ambiguous": "目录下发现多个账号，请在配置 source.account 中填写账号目录名的一部分（如 wxid_ 开头的片段）。",
-    "database_unreadable": "确认文件是已解密的明文 SQLite（文件头应为 'SQLite format 3'），而不是微信原始加密库。",
-    "schema_unrecognized": "表结构与微信 4.x 不一致，可在配置 source.paths 中显式指定 contact/session/message 库路径。",
-    "zstd_unavailable": "当前 Python 不含 compression.zstd（3.14+ 自带），请执行 pip install zstandard。",
-    "chat_not_found": "用 list-chats --filter 关键词 查询准确群名或群 ID。",
-    "chat_ambiguous": "存在多个同名群，请改用群 ID（xxx@chatroom）指定。",
-    "group_set_unknown": "在配置 group_sets 中定义该集合，或直接用 --chats 指定群。",
-    "window_invalid": "检查 --date / --since / --until 格式，例如 2026-10-26 或 2026-10-26T08:00。",
-    "run_not_found": "确认 --run 指向 prepare 生成的输出目录。",
-    "material_invalid": "素材包损坏或版本不符，请重新运行 prepare。",
-    "semantic_missing": "先阅读 material.md 并在同目录写 semantic.json；或使用 --stats-only 生成仅统计版。",
-    "semantic_invalid": "按 errors 列表逐条修正 semantic.json 后重新运行 validate。",
-    "report_missing": "先运行 validate（或 render --stats-only）生成 report.json。",
-    "theme_not_found": "运行 list-themes 查看可用主题。",
-    "render_failed": "检查主题模板语法，或换一个主题重试。",
-    "refresh_not_configured": "运行 setup 自动写入 refresh 命令。",
-    "refresh_failed": "密钥可能已失效（微信升级或换账号），用户同意后运行 setup --extract-key 重新取钥。",
-    "setup_unsupported": "当前系统不支持自动接入。",
-    "setup_conflict": "按提示处理冲突目录后重新运行 setup。",
-    "setup_failed": "查看 details 中的输出；网络问题可重试，依赖安装失败可换用 Python 3.10~3.13。",
+    "config_invalid": "설정 파일 문법을 확인하세요. config.example.yaml을 참고할 수 있습니다.",
+    "source_not_configured": "config.example.yaml을 ~/.wechat-report/config.yaml에 복사해 source.path를 지정하거나, --source-dir 또는 --source-json을 사용하세요.",
+    "source_not_found": "평문 사본 폴더나 JSON 파일의 위치를 확인하세요. docs/setup-windows.md를 참고할 수 있습니다.",
+    "layout_ambiguous": "계정이 여러 개 있습니다. source.account에 계정 폴더 이름의 일부를 입력하세요.",
+    "database_unreadable": "파일이 평문 SQLite 데이터베이스인지 확인하세요. 헤더는 'SQLite format 3'이어야 합니다.",
+    "schema_unrecognized": "WeChat 4.x의 표 구조와 다릅니다. source.paths에서 contact, session, message 파일을 직접 지정할 수 있습니다.",
+    "zstd_unavailable": "이 Python에는 compression.zstd가 없습니다. Python 3.14 이상을 사용하거나 pip install zstandard를 실행하세요.",
+    "chat_not_found": "list-chats --filter <검색어>로 정확한 채팅방 이름이나 ID를 확인하세요.",
+    "chat_ambiguous": "이름이 중복됩니다. 채팅방 ID로 선택하세요.",
+    "group_set_unknown": "group_sets에 모음을 정의하거나 --chats로 채팅방을 지정하세요.",
+    "window_invalid": "--date, --since, --until의 형식을 확인하세요. 예: 2026-10-26 또는 2026-10-26T08:00.",
+    "run_not_found": "--run에 prepare가 만든 출력 폴더를 지정하세요.",
+    "material_invalid": "작성 자료가 손상됐거나 버전이 맞지 않습니다. prepare를 다시 실행하세요.",
+    "semantic_missing": "material.md를 읽고 같은 폴더에 semantic.json을 작성하세요. --stats-only를 사용하면 통계 보고서를 만들 수 있습니다.",
+    "semantic_invalid": "errors에 나온 문제를 semantic.json에서 수정한 뒤 validate를 다시 실행하세요.",
+    "report_missing": "validate 또는 render --stats-only로 report.json을 생성하세요.",
+    "theme_not_found": "list-themes로 사용 가능한 테마를 확인하세요.",
+    "render_failed": "테마 템플릿 문법을 확인하거나 다른 테마로 시도하세요.",
+    "refresh_not_configured": "설정에서 refresh.command를 확인하세요.",
+    "refresh_failed": "WeChat 업데이트나 계정 변경 이후 데이터 소스 설정을 확인하세요.",
+    "setup_unsupported": "이 운영 체제에서는 자동 연결을 지원하지 않습니다.",
+    "setup_conflict": "충돌하는 폴더를 확인한 뒤 setup을 다시 실행하세요.",
+    "setup_failed": "details에 나온 로그를 확인하세요. 네트워크 오류는 다시 시도하고, 의존성 설치에 실패하면 Python 3.10~3.13을 사용할 수 있습니다.",
 }
 
 
@@ -55,5 +55,5 @@ class WSError(Exception):
     def __str__(self) -> str:
         text = f"[{self.code}] {self.message}"
         if self.hint:
-            text += f"\n提示：{self.hint}"
+            text += f"\n안내　{self.hint}"
         return text

@@ -1,47 +1,47 @@
-# wechat-summary 配置示例
-# 复制到 ~/.wechat-report/config.yaml 后按需修改（不要提交真实配置）。
-# 数据源目录也可用环境变量 WS_SOURCE_DIR 覆盖
+# wechat-summary 설정 예시
+# ~/.wechat-report/config.yaml에 복사하고 값을 수정하세요. 실제 설정을 Git에 올리지 마세요.
+# 데이터 소스 폴더는 환경 변수 WS_SOURCE_DIR로 덮어쓸 수 있습니다.
 
 timezone: Asia/Shanghai
-week_start: monday            # 周报从周几开始
+week_start: monday            # 주간 보고서 시작 요일
 
 source:
   type: decrypted_dir         # decrypted_dir | json
-  # WeinanHu/wechat-decrypt 生成的明文镜像目录（见 docs/setup-windows.md）
+  # 읽기 전용 평문 사본 폴더 (docs/setup-windows.md 참고)
   path: "D:/wechat-decrypt/decrypted"
-  account: ""                 # 镜像下有多个账号时填账号目录名片段
-  paths: {}                   # 可显式指定：{contact: ..., session: ..., message_dir: ...}
+  account: ""                 # 사본에 계정이 여러 개라면 계정 폴더 이름 일부 입력
+  paths: {}                   # 직접 지정 가능 {contact: ..., session: ..., message_dir: ...}
 
 refresh:
-  # 生成报告前刷新明文镜像的命令（refresh 子命令调用）
+  # refresh에서 사용할 사본 갱신 명령
   command: "D:/wechat-decrypt/.venv/Scripts/python.exe scripts/windows/decrypt_all.py"
   cwd: "D:/wechat-decrypt"
   timeout_seconds: 1800
 
 me:
-  ids: []                     # 你的 wxid，用于识别“与我相关”
-  names: ["我的群昵称"]
+  ids: []                     # 나와 관련된 내용을 식별할 내 wxid
+  names: []                   # 채팅방에서 사용하는 내 별명
 
 group_sets:
   ai-groups:
-    - "AI 产品交流群"
+    - "AI 제품 토론방"
     - "12345678901@chatroom"
 
 output:
   root: "~/Documents/wechat-summary"
-  chunk_messages: 1500        # 单个素材分块最多消息数
-  text_limit: 600             # 单条消息进入素材的最大字数
+  chunk_messages: 1500        # 작성 자료 파일 하나의 최대 메시지 수
+  text_limit: 600             # 작성 자료에 넣는 개별 메시지의 최대 글자 수
 
 render:
   themes: [newspaper]         # newspaper | claude | doodle | terminal | swiss | bento | brutal | ink | all
-  formats: [md, html]         # 可加 png（需要本机 Chrome 或 Edge）
+  formats: [md, html]         # Chrome 또는 Edge가 있으면 png 추가 가능
 
 schedule:
-  # 定时任务由 `schedule add` 注册到 Windows 任务计划程序，这里只放 Agent 运行参数
-  codex_sandbox: workspace-write   # codex exec 的 -s 参数
-  codex_model: ""                  # 为空用 Codex 默认模型
-  agent_timeout_seconds: 5400      # 单次 Agent 运行超时
-  codex_windows_sandbox: unelevated  # Codex 的 Windows 沙箱；elevated 在部分机器上报 CreateProcessWithLogonW 1385，留空则沿用 ~/.codex/config.toml
-  task_time_limit_hours: 6         # 任务计划程序的最长运行时间（注册时写入，改后需重新 schedule add）
-  max_catchup: 3                   # 关机错过时最多补出几期
-  claude_command: claude           # runner=claude 时的可执行文件
+  # schedule add가 Windows 작업 스케줄러에 예약을 등록합니다. 여기에는 실행 옵션만 둡니다.
+  codex_sandbox: workspace-write   # codex exec의 -s 인수
+  codex_model: ""                  # 비워 두면 Codex 기본 모델 사용
+  agent_timeout_seconds: 5400      # 에이전트 1회 실행 제한 시간
+  codex_windows_sandbox: unelevated  # Windows 샌드박스 모드. 비워 두면 ~/.codex/config.toml의 값 사용
+  task_time_limit_hours: 6         # 예약 작업 실행 제한 시간. 변경 후 schedule add 재실행
+  max_catchup: 3                   # 누락된 예약을 보충할 최대 횟수
+  claude_command: claude           # runner=claude일 때 사용할 실행 파일

@@ -2,7 +2,7 @@
   <rect x="4" y="4" width="112" height="112" rx="22" fill="#f4efe4" stroke="#1c1a17" stroke-width="4"/>
   <rect x="22" y="24" width="76" height="6" fill="#1c1a17"/>
   <rect x="22" y="34" width="76" height="2" fill="#1c1a17"/>
-  <text x="60" y="66" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="26" font-weight="700" fill="#1c1a17">日報</text>
+  <text x="60" y="66" text-anchor="middle" font-family="Georgia, 'Batang', serif" font-size="26" font-weight="700" fill="#1c1a17">일간</text>
   <rect x="22" y="76" width="34" height="3" fill="#b8412c"/>
   <rect x="22" y="84" width="34" height="3" fill="#8a8172"/>
   <rect x="22" y="92" width="26" height="3" fill="#8a8172"/>

@@ -1,7 +1,7 @@
 {
   "name": "terminal",
-  "label": "终端暗色",
-  "description": "暗色终端，每章一个独立窗口，边框与发光色按章节区分，章节头是一条命令",
+  "label": "어두운 터미널",
+  "description": "명령줄 형태의 제목과 독립 창을 사용한 어두운 테마",
   "order": 4,
   "chart_style": "clean",
   "numerals": "hex",

@@ -1,21 +1,21 @@
 {
   "name": "ink",
-  "label": "水墨国风",
-  "description": "宣纸底、楷体标题、居中印章编号（壹贰叁）配两侧墨线，印章颜色按章节轮换",
+  "label": "수묵화",
+  "description": "한지 질감과 먹선, 섹션마다 다른 색의 도장 번호를 사용한 테마",
   "order": 8,
   "chart_style": "clean",
-  "numerals": "cn",
+  "numerals": "ko",
   "palette": {"bar": "#b0302a", "bar_alt": "#8a7c66", "axis": "#6b5f50", "text": "#2a2520", "grid": "#d3c5a5"},
-  "vars": {"brand": "群 聊 札 记", "toc": "目 录", "note": "编者按"},
+  "vars": {"brand": "대 화 기 록", "toc": "목 차", "note": "참고 사항"},
   "sections": {
-    "overview": {"en": "观其大略"},
-    "topics": {"en": "纪其要事"},
-    "insights": {"en": "辨其异同"},
-    "follow_ups": {"en": "记其后事"},
-    "for_me": {"en": "与君相关"},
-    "daily": {"en": "按日而书"},
-    "groups": {"en": "诸群并览"},
-    "activity": {"en": "人声时序"},
-    "links": {"en": "可资延读"}
+    "overview": {"en": "한눈에 보기"},
+    "topics": {"en": "주요 논의"},
+    "insights": {"en": "서로의 생각"},
+    "follow_ups": {"en": "앞으로 할 일"},
+    "for_me": {"en": "나와 관련된 내용"},
+    "daily": {"en": "날짜별 기록"},
+    "groups": {"en": "채팅방별 기록"},
+    "activity": {"en": "대화의 흐름"},
+    "links": {"en": "함께 읽을 것"}
   }
 }

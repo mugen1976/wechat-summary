@@ -81,7 +81,7 @@ def detect_layout(root: Path, account: str = "", paths: dict[str, Any] | None = 
         return Layout("explicit", base, contact, session, messages)
 
     if not root.exists():
-        raise WSError("source_not_found", f"解密镜像目录不存在：{root}")
+        raise WSError("source_not_found", f"평문 사본 폴더가 없습니다: {root}")
 
     candidates: list[Layout] = []
     # weinanhu：任意层级下的 message/message_0.db，其上两级为 db_storage 根
@@ -107,14 +107,14 @@ def detect_layout(root: Path, account: str = "", paths: dict[str, Any] | None = 
     if not candidates:
         raise WSError(
             "source_not_found",
-            f"在 {root} 下没找到解密后的 message_0.db" + (f"（账号过滤：{account}）" if account else ""),
+            f"{root}에서 평문 message_0.db를 찾을 수 없습니다." + (f" (계정 필터: {account})" if account else ""),
         )
     if len(candidates) > 1:
         # 优先最近更新的那份；同一账号的 weinanhu / flat 不会同时存在
         accounts = sorted({str(c.root) for c in candidates})
         newest = max(candidates, key=lambda c: max((m.stat().st_mtime for m in c.messages), default=0))
         if len(accounts) > 1 and not account:
-            raise WSError("layout_ambiguous", f"发现 {len(accounts)} 个账号镜像", details=accounts)
+            raise WSError("layout_ambiguous", f"계정 사본이 {len(accounts)}개 있습니다.", details=accounts)
         return newest
     return candidates[0]
 
@@ -135,12 +135,12 @@ class DecryptedDirSource(Source):
     # ------------------------------------------------------------ 连接
     def _check_files(self) -> None:
         if not self.layout.contact or not self.layout.contact.exists():
-            raise WSError("source_not_found", f"缺少 contact.db（布局 {self.layout.kind}，根 {self.layout.root}）")
+            raise WSError("source_not_found", f"contact.db가 없습니다 (구조 {self.layout.kind}, 폴더 {self.layout.root}).")
         if not self.layout.messages:
-            raise WSError("source_not_found", f"缺少 message_N.db（布局 {self.layout.kind}，根 {self.layout.root}）")
+            raise WSError("source_not_found", f"message_N.db가 없습니다 (구조 {self.layout.kind}, 폴더 {self.layout.root}).")
         for path in [self.layout.contact, *self.layout.messages]:
             if not _is_plain_sqlite(path):
-                raise WSError("database_unreadable", f"{path.name} 不是明文 SQLite，可能仍是加密原库")
+                raise WSError("database_unreadable", f"{path.name} 파일이 평문 SQLite 형식이 아닙니다. 암호화된 원본일 수 있습니다.")
 
     def _conn(self, path: Path) -> sqlite3.Connection:
         con = self._conns.get(path)
@@ -148,7 +148,7 @@ class DecryptedDirSource(Source):
             try:
                 con = _connect_ro(path)
             except sqlite3.Error as exc:
-                raise WSError("database_unreadable", f"无法打开 {path.name}：{exc}") from exc
+                raise WSError("database_unreadable", f"{path.name} 파일을 열 수 없습니다: {exc}") from exc
             self._conns[path] = con
         return con
 
@@ -173,11 +173,11 @@ class DecryptedDirSource(Source):
         if self._contacts is None:
             con = self._conn(self.layout.contact)
             if "contact" not in self._tables(self.layout.contact):
-                raise WSError("schema_unrecognized", "contact.db 中没有 contact 表")
+                raise WSError("schema_unrecognized", "contact.db에 contact 테이블이 없습니다.")
             cols = self._columns(con, "contact")
             wanted = [c for c in ("username", "alias", "nick_name", "remark", "local_type") if c in cols]
             if "username" not in wanted:
-                raise WSError("schema_unrecognized", "contact 表缺少 username 列")
+                raise WSError("schema_unrecognized", "contact 테이블에 username 열이 없습니다.")
             result: dict[str, dict[str, str]] = {}
             for row in con.execute(f"SELECT {', '.join(wanted)} FROM contact"):
                 d = {k: ("" if row[k] is None else str(row[k]).strip()) for k in wanted}
@@ -331,7 +331,7 @@ class DecryptedDirSource(Source):
             cols = self._columns(con, table)
             need = {"local_id", "local_type", "create_time", "message_content"}
             if not need <= cols:
-                raise WSError("schema_unrecognized", f"{path.name}:{table} 缺少列 {sorted(need - cols)}")
+                raise WSError("schema_unrecognized", f"{path.name}:{table}에 필요한 열이 없습니다: {sorted(need - cols)}")
             optional = [c for c in ("server_id", "real_sender_id", "status", "source", "packed_info_data", "WCDB_CT_message_content") if c in cols]
             sql = (
                 f"SELECT local_id, local_type, create_time, message_content{''.join(', ' + c for c in optional)} "
@@ -416,16 +416,16 @@ class DecryptedDirSource(Source):
                 self._tables(path)
                 readable += 1
             except (sqlite3.Error, WSError):
-                warnings.append(f"{path.name} 无法读取")
+                warnings.append(f"{path.name} 파일을 읽을 수 없습니다.")
         contacts = self.contacts()
         tables = self._name2table()
         latest = self.latest_time()
         if latest:
             age_hours = (datetime.now(tz=self.tz) - latest).total_seconds() / 3600
             if age_hours > 24:
-                warnings.append(f"镜像最新消息距今 {age_hours:.0f} 小时，可能未同步到最新，建议先运行 refresh")
+                warnings.append(f"사본의 최신 메시지는 {age_hours:.0f}시간 전입니다. 더 최근 메시지가 누락됐을 수 있습니다.")
         if not self.self_wxid():
-            warnings.append("未能识别本人 wxid，建议在配置 me.ids 中填写，以便识别“与我相关”")
+            warnings.append("내 wxid를 확인할 수 없습니다. me.ids를 설정하면 나와 관련된 메시지를 표시할 수 있습니다.")
         return {
             "ok": True,
             "type": self.type_name,

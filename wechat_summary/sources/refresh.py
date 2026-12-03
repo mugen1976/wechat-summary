@@ -34,10 +34,10 @@ def run_refresh(config: dict[str, Any]) -> dict[str, Any]:
     refresh = config.get("refresh") or {}
     argv = [a.strip('"') for a in _split_command(refresh.get("command"))]
     if not argv:
-        raise WSError("refresh_not_configured", "未配置 refresh.command")
+        raise WSError("refresh_not_configured", "refresh.command가 설정되어 있지 않습니다.")
     cwd = Path(refresh["cwd"]).expanduser() if refresh.get("cwd") else None
     if cwd and not cwd.is_dir():
-        raise WSError("refresh_not_configured", f"refresh.cwd 不存在：{cwd}")
+        raise WSError("refresh_not_configured", f"refresh.cwd 폴더가 없습니다: {cwd}")
     timeout = int(refresh.get("timeout_seconds") or 1800)
     started = time.monotonic()
     try:
@@ -45,12 +45,12 @@ def run_refresh(config: dict[str, Any]) -> dict[str, Any]:
                               encoding="utf-8", errors="replace", timeout=timeout,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except FileNotFoundError as exc:
-        raise WSError("refresh_failed", f"找不到可执行文件：{argv[0]}") from exc
+        raise WSError("refresh_failed", f"실행 파일을 찾을 수 없습니다: {argv[0]}") from exc
     except subprocess.TimeoutExpired as exc:
-        raise WSError("refresh_failed", f"外部解密命令超时（{timeout} 秒）") from exc
+        raise WSError("refresh_failed", f"외부 복호화 명령이 {timeout}초 안에 끝나지 않았습니다.") from exc
     elapsed = round(time.monotonic() - started, 1)
     tail = _scrub("\n".join((proc.stdout or "").strip().splitlines()[-8:]))
     if proc.returncode != 0:
-        raise WSError("refresh_failed", f"外部解密命令退出码 {proc.returncode}",
+        raise WSError("refresh_failed", f"외부 복호화 명령 종료 코드 {proc.returncode}",
                       details={"stdout_tail": tail, "stderr_tail": _scrub((proc.stderr or "")[-1200:])})
     return {"ok": True, "returncode": proc.returncode, "elapsed_seconds": elapsed, "stdout_tail": tail}

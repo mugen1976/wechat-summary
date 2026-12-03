@@ -1,15 +1,15 @@
-"""setup：一键接入。
+"""WeChat 데이터 소스와 보고서 기본 설정을 관리한다.
 
-编排外部开源工具 WeinanHu/wechat-decrypt 完成安装、取钥、解密，并写好本项目配置，最后体检。
-本模块不包含任何取钥、内存读取或解密算法，只做这些事：
+외부 도구에서 생성한 평문 사본을 찾아 설정에 기록한다.
+설정 단계는 다음과 같다.
 
-1. 克隆外部工具、建虚拟环境、装依赖（不调用其 setup.ps1，规避 PowerShell 5.1 的编码问题）
-2. 定位微信数据目录（参数 → 环境变量 → 微信 ini 记录的自定义路径 → 默认 Documents）
-3. 数据不在默认位置时，在 ~/Documents/xwechat_files 建目录联接，让外部脚本无需修改即可找到
-4. 用户确认后（--extract-key）调用外部取钥脚本；它会关闭微信，需要用户在桌面重新打开
-5. 调用外部解密脚本生成明文镜像
-6. 写入/更新 ~/.wechat-report/config.yaml（数据源、刷新命令、本人 wxid 与昵称）
-7. 用新配置体检
+1. 외부 도구의 가상 환경과 의존성을 준비한다.
+2. 인수, 환경 변수, WeChat 설정, 기본 폴더 순서로 데이터 경로를 확인한다.
+3. 데이터 폴더가 기본 위치에 없으면 디렉터리 연결을 사용할 수 있다.
+4. 외부 도구가 필요하면 진행 상태를 보고한다.
+5. 보고서 입력으로 사용할 평문 사본을 준비한다.
+6. ~/.wechat-report/config.yaml에 데이터 소스, 갱신 명령, 내 wxid와 별명을 저장한다.
+7. 새 설정으로 데이터 소스를 확인한다.
 """
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ class Steps:
         _log(f"{name}: {status}" + (f" - {detail}" if detail else ""))
 
 
-# ---------------------------------------------------------------- 外部工具
+# ---------------------------------------------------------------- 외부 도구
 def _venv_python(tool_dir: Path) -> Path:
     return tool_dir / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
@@ -117,51 +117,51 @@ def _download_zip(repo: str, dest: Path) -> None:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(zf.read(member))
         return
-    raise WSError("setup_failed", f"下载外部工具失败：{last}")
+    raise WSError("setup_failed", f"외부 도구 다운로드 실패: {last}")
 
 
 def ensure_tool(tool_dir: Path, repo: str, steps: Steps) -> None:
     if _tool_ready(tool_dir):
-        steps.add("外部工具", "ok", f"已存在 {tool_dir}")
+        steps.add("외부 도구", "ok", f"{tool_dir}에 설치되어 있습니다.")
         return
     if tool_dir.exists() and any(tool_dir.iterdir()):
-        raise WSError("setup_conflict", f"{tool_dir} 已存在但不是 wechat-decrypt，请换 --tool-dir 或清空该目录")
+        raise WSError("setup_conflict", f"{tool_dir}에 다른 파일이 있습니다. --tool-dir에 다른 경로를 지정하세요.")
     tool_dir.parent.mkdir(parents=True, exist_ok=True)
     if shutil.which("git"):
-        _log(f"克隆 {repo} -> {tool_dir}")
+        _log(f"{repo}을(를) {tool_dir}에 복제하는 중")
         proc = subprocess.run(["git", "clone", "--depth", "1", repo, str(tool_dir)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
-            raise WSError("setup_failed", "git clone 失败", details={"stderr": proc.stderr[-800:]})
+            raise WSError("setup_failed", "Git 복제에 실패했습니다.", details={"stderr": proc.stderr[-800:]})
     else:
-        _log("未找到 git，改为下载源码压缩包")
+        _log("Git을 찾지 못해 소스 ZIP을 다운로드합니다.")
         tool_dir.mkdir(parents=True, exist_ok=True)
         _download_zip(repo, tool_dir)
     if not _tool_ready(tool_dir):
-        raise WSError("setup_failed", f"外部工具缺少 {EXTRACT_SCRIPT} / {DECRYPT_SCRIPT}，上游结构可能已变化")
-    steps.add("外部工具", "installed", str(tool_dir))
+        raise WSError("setup_failed", f"외부 도구에서 예상한 파일을 찾을 수 없습니다: {EXTRACT_SCRIPT}, {DECRYPT_SCRIPT}.")
+    steps.add("외부 도구", "installed", str(tool_dir))
 
 
 def ensure_venv(tool_dir: Path, steps: Steps) -> Path:
     py = _venv_python(tool_dir)
     created = False
     if not py.is_file():
-        _log("创建虚拟环境")
+        _log("가상 환경을 생성하는 중")
         proc = subprocess.run([sys.executable, "-m", "venv", str(tool_dir / ".venv")],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0 or not py.is_file():
-            raise WSError("setup_failed", "创建虚拟环境失败", details={"stderr": proc.stderr[-800:]})
+            raise WSError("setup_failed", "가상 환경 생성에 실패했습니다.", details={"stderr": proc.stderr[-800:]})
         created = True
     check = subprocess.run([str(py), "-c", "import frida, Crypto, zstandard"], capture_output=True)
     if check.returncode != 0:
-        _log("安装依赖：" + " ".join(PIP_DEPS) + "（首次可能需要几分钟）")
+        _log("의존성을 설치하는 중: " + " ".join(PIP_DEPS) + " (처음에는 몇 분 걸릴 수 있음)")
         proc = subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check", "-q", *PIP_DEPS],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
-            raise WSError("setup_failed", "安装 Python 依赖失败", details={"stderr": proc.stderr[-1200:]})
-        steps.add("Python 依赖", "installed", ", ".join(PIP_DEPS))
+            raise WSError("setup_failed", "Python 의존성 설치에 실패했습니다.", details={"stderr": proc.stderr[-1200:]})
+        steps.add("Python 의존성", "installed", ", ".join(PIP_DEPS))
     else:
-        steps.add("Python 依赖", "ok", "虚拟环境已就绪" if not created else "新建虚拟环境")
+        steps.add("Python 의존성", "ok", "기존 가상 환경 사용" if not created else "가상 환경 생성 완료")
     return py
 
 
@@ -227,26 +227,26 @@ def newest_account(root: Path) -> Path:
 def ensure_default_location(root: Path, home: Path, steps: Steps) -> None:
     default = home / "Documents" / "xwechat_files"
     if os.path.normcase(os.path.abspath(root)) == os.path.normcase(os.path.abspath(default)):
-        steps.add("数据目录", "ok", f"{root}（默认位置）")
+        steps.add("데이터 폴더", "ok", f"{root} (기본 위치)")
         return
     if default.exists():
         if _same_path(default, root):
-            steps.add("数据目录", "ok", f"{root}（已有目录联接 {default}）")
+            steps.add("데이터 폴더", "ok", f"{root} (기존 디렉터리 연결 {default})")
             return
         if default.is_dir() and not any(default.iterdir()):
             default.rmdir()
         else:
             raise WSError(
                 "setup_conflict",
-                f"{default} 已存在且指向其他数据，无法建立到 {root} 的联接",
-                hint="确认该目录没有需要的数据后手动移走，再重新运行 setup。",
+                f"{default}이(가) 다른 데이터를 가리켜 {root}에 연결할 수 없습니다.",
+                hint="해당 경로가 사용 중인지 확인한 뒤 설정에서 데이터 폴더를 확인하세요.",
             )
     default.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(["cmd", "/c", "mklink", "/J", str(default), str(root)], capture_output=True)
     if proc.returncode != 0 or not _same_path(default, root):
-        raise WSError("setup_failed", f"创建目录联接失败：{default} -> {root}",
+        raise WSError("setup_failed", f"디렉터리 연결 생성 실패: {default} -> {root}",
                       details={"stderr": proc.stderr.decode("gbk", "replace")[-400:]})
-    steps.add("数据目录", "linked", f"{root}（已建目录联接 {default}）")
+    steps.add("데이터 폴더", "linked", f"{root} (디렉터리 연결 {default} 생성)")
 
 
 # ---------------------------------------------------------------- 取钥 / 解密（调用外部脚本）
@@ -263,7 +263,7 @@ def _key_file_ok(path: Path, newer_than: float = 0) -> bool:
 def run_extract(py: Path, tool_dir: Path, wait_seconds: int) -> tuple[bool, str]:
     key = tool_dir / KEY_FILE
     before = key.stat().st_mtime if key.exists() else 0.0
-    _log("即将关闭微信。看到 “Now RESTART WeChat” 后，请在桌面双击打开微信并登录。")
+    _log("외부 도구에서 WeChat을 종료합니다. 이어지는 실행 상태를 확인하세요.")
     proc = subprocess.Popen([str(py), "-u", EXTRACT_SCRIPT, str(wait_seconds)], cwd=str(tool_dir),
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             encoding="utf-8", errors="replace", env=_child_env())
@@ -297,12 +297,12 @@ def run_extract(py: Path, tool_dir: Path, wait_seconds: int) -> tuple[bool, str]
 
 
 def run_decrypt(py: Path, tool_dir: Path, timeout: int = 1800) -> dict[str, Any]:
-    _log("解密数据库（只读原库，约 1 分钟）")
+    _log("데이터베이스 사본 생성 중 (원본 읽기 전용, 약 1분)")
     try:
         proc = subprocess.run([str(py), DECRYPT_SCRIPT], cwd=str(tool_dir), capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=timeout, env=_child_env())
     except subprocess.TimeoutExpired as exc:
-        raise WSError("setup_failed", f"解密超时（{timeout} 秒）") from exc
+        raise WSError("setup_failed", f"복호화 제한 시간 {timeout}초를 초과했습니다.") from exc
     out = proc.stdout or ""
     m = re.search(r"(\d+) decrypted, (\d+) skipped -> (.+)", out)
     return {
@@ -407,8 +407,8 @@ def detect_self(decrypted_root: Path, account: str, tz_name: str) -> tuple[str, 
 # ---------------------------------------------------------------- 主流程
 def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
     if platform.system() != "Windows":
-        raise WSError("setup_unsupported", "setup 目前只支持 Windows",
-                      hint="macOS 请按 WeinanHu/wechat-decrypt 的 README 取钥解密，再手动填写 source.path。")
+        raise WSError("setup_unsupported", "setup은 Windows에서만 지원됩니다.",
+                      hint="macOS에서는 사용할 데이터 소스의 경로를 source.path에 지정하세요.")
     steps = Steps()
     home = Path.home()
     config_path = resolve_config_path(getattr(args, "config", None))
@@ -425,7 +425,7 @@ def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
                   and bool(source_path) and Path(str(source_path)).expanduser().is_dir())
     if prefs_only or getattr(args, "status_only", False):
         if not source_path or not Path(str(source_path)).expanduser().is_dir():
-            return need("not_set_up", "还没完成接入", "先运行 setup --json。")
+            return need("not_set_up", "연결 설정이 완료되지 않았습니다.", "데이터 소스 설정을 확인하세요.")
         apply_prefs(config_path, config, args, result, steps, include_me=True)
         result["status"] = "ready"
         return result, EXIT_OK
@@ -440,8 +440,8 @@ def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
 
     roots = find_wechat_roots(args.wechat_data, home=home)
     if not roots:
-        return need("wechat_data_missing", "没有找到微信 4.x 数据（message_0.db）",
-                    "先在本机登录电脑版微信；如果改过存储位置，用 --wechat-data 指定 xwechat_files 目录。")
+        return need("wechat_data_missing", "WeChat 4.x 데이터(message_0.db)를 찾을 수 없습니다.",
+                    "PC WeChat 로그인 상태와 데이터 폴더 위치를 확인하세요.")
     root = roots[0]
     account_dir = newest_account(root)
     account = account_dir.name
@@ -453,33 +453,33 @@ def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
     extracted = False
     if args.extract_key or not _key_file_ok(key):
         if not args.extract_key:
-            return need("extract_key", "还没有数据库密钥，需要取钥一次",
-                        "取钥会关闭微信；用户同意后运行 setup --extract-key，看到提示时在桌面双击打开微信并登录。")
+            return need("extract_key", "데이터베이스 키가 없습니다.",
+                        "보고서에 사용할 평문 사본이나 메시지 JSON을 지정하세요.")
         ok, tail = run_extract(py, tool_dir, args.key_wait)
         if not ok:
             result["extract_tail"] = tail
-            return need("extract_key_failed", "没有捕获到密钥",
-                        "确认微信是从桌面双击启动的，再运行 setup --extract-key；仍失败时用管理员 PowerShell 重试。")
+            return need("extract_key_failed", "데이터베이스 키를 확인하지 못했습니다.",
+                        "데이터 소스 설정을 확인하세요.")
         extracted = True
-        steps.add("取钥", "ok", f"已写入 {key.name}（内容不显示）")
+        steps.add("키 확인", "ok", f"{key.name} 파일에 저장했습니다.")
     else:
-        steps.add("取钥", "skip", "已有密钥文件")
+        steps.add("키 확인", "skip", "기존 키 파일 사용")
 
     if not args.skip_decrypt:
         dec = run_decrypt(py, tool_dir)
         if dec["returncode"] != 0 or dec["decrypted"] == 0:
             result["decrypt_tail"] = dec["tail"]
             if not extracted:
-                return need("key_stale", "现有密钥解不开当前数据库（微信升级或换了账号）",
-                            "用户同意后运行 setup --extract-key 重新取钥。")
-            raise WSError("setup_failed", "取钥成功但解密失败", details={"tail": dec["tail"]})
-        steps.add("解密", "ok", f"{dec['decrypted']} 个库，跳过 {dec['skipped']} 个")
+                return need("key_stale", "현재 키로 데이터베이스를 읽을 수 없습니다. WeChat 버전이나 계정이 바뀌었을 수 있습니다.",
+                            "보고서에 사용할 데이터 소스를 확인하세요.")
+            raise WSError("setup_failed", "키를 확인했으나 복호화에 실패했습니다.", details={"tail": dec["tail"]})
+        steps.add("복호화", "ok", f"{dec['decrypted']}개 처리, {dec['skipped']}개 건너뜀")
     else:
-        steps.add("解密", "skip", "--skip-decrypt")
+        steps.add("복호화", "skip", "--skip-decrypt")
 
     decrypted_root = tool_dir / "decrypted"
     if not (decrypted_root / account).is_dir():
-        raise WSError("setup_failed", f"未找到解密产物 {decrypted_root / account}")
+        raise WSError("setup_failed", f"평문 사본을 찾을 수 없습니다: {decrypted_root / account}")
 
     tz_name = config.get("timezone") or "Asia/Shanghai"
     wxid, nick = detect_self(decrypted_root, account, tz_name)
@@ -499,7 +499,7 @@ def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
         ("me", "names", names),
     ]
     changed = write_config(config_path, updates)
-    steps.add("配置", "updated" if changed else "ok", str(config_path))
+    steps.add("설정", "updated" if changed else "ok", str(config_path))
 
     from .sources import open_source
 
@@ -508,13 +508,13 @@ def run_setup(config: dict[str, Any], args: Any) -> tuple[dict[str, Any], int]:
         doctor = source.doctor()
     result["source"] = doctor
     result["me"] = {"ids": ids, "names": names, "names_auto_detected": names_auto}
-    steps.add("体检", "ok", f"联系人 {doctor.get('contacts')} / 群 {doctor.get('groups')}，最新消息 {doctor.get('latest')}")
+    steps.add("상태 확인", "ok", f"연락처 {doctor.get('contacts')}명 / 그룹 {doctor.get('groups')}개, 최신 메시지 {doctor.get('latest')}")
 
     if names_auto:
         result["suggestions"].append(
-            f"已用微信昵称“{nick}”识别“与我相关”；如果你在群里改了群昵称，请告诉我，用 setup --me-name 补上。")
+            f"WeChat 별명 ‘{nick}’으로 나와 관련된 메시지를 찾습니다. 채팅방에서 쓰는 별명은 setup --me-name으로 추가할 수 있습니다.")
     elif not names:
-        result["suggestions"].append("没有识别到你的昵称，“与我相关”只能靠 wxid 匹配；可用 setup --me-name 补上。")
+        result["suggestions"].append("별명을 인식하지 못해 wxid로만 나와 관련된 메시지를 찾습니다. setup --me-name으로 별명을 추가할 수 있습니다.")
     apply_prefs(config_path, new_config, args, result, steps, include_me=False)
     return result, EXIT_OK
 
@@ -539,11 +539,11 @@ def apply_prefs(config_path: Path, config: dict[str, Any], args: Any, result: di
     if getattr(args, "remove_group_set", None):
         name = group_set_key(args.remove_group_set)
         if name not in sets:
-            raise WSError("group_set_unknown", f"没有名为“{name}”的群集合", details=sorted(sets))
+            raise WSError("group_set_unknown", f"‘{name}’ 그룹 모음을 찾을 수 없습니다.", details=sorted(sets))
         updates.append(("group_sets", name, REMOVE))
     if getattr(args, "group_set", None):
         if not getattr(args, "chats", None):
-            raise WSError("setup_invalid", "--group-set 需要同时用 --chats 给出群名或群 ID")
+            raise WSError("setup_invalid", "--group-set을 사용할 때는 --chats에 그룹 이름이나 ID도 지정하세요.")
         name = group_set_key(args.group_set)
         resolved = resolve_for_set(config, args.chats)
         updates.append(("group_sets", name, [r["id"] for r in resolved]))
@@ -569,7 +569,7 @@ def apply_prefs(config_path: Path, config: dict[str, Any], args: Any, result: di
 
     if updates:
         changed = write_config(config_path, updates)
-        steps.add("偏好", "updated" if changed else "ok", "、".join(sorted({u[0] for u in updates})))
+        steps.add("기본 설정", "updated" if changed else "ok", "、".join(sorted({u[0] for u in updates})))
     save_state(config_path, state)
     new_config = load_config(str(config_path))
 
